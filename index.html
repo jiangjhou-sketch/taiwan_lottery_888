@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣彩券大數據分析預測系統 V7.0</title>
+<style>
+:root{
+  --bg:#0a0c0b;--bg2:#111412;--bg3:#161a17;
+  --sf:#1c211d;--sf2:#232923;--sf3:#2b322b;
+  --bd:#2d342d;--bd2:#3a433a;
+  --tx:#e0ece0;--tx2:#8db08d;--tx3:#506050;
+  --g:#22c55e;--g2:#16a34a;--gBg:rgba(34,197,94,.11);
+  --r:#f87171;--rBg:rgba(248,113,113,.11);
+  --o:#fb923c;--oBg:rgba(251,146,60,.11);
+  --y:#fbbf24;--yBg:rgba(251,191,36,.11);
+  --b:#60a5fa;--bBg:rgba(96,165,250,.11);
+  --p:#c084fc;--pBg:rgba(192,132,252,.11);
+  --c:#22d3ee;--cBg:rgba(34,211,238,.11);
+  --rad:8px;--rad2:14px;--rad3:22px;
+  --h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans TC',monospace,sans-serif;
+  background:var(--bg);color:var(--tx);font-size:13px;line-height:1.5}
+
+/* ── HEADER ── */
+.hdr{height:var(--h);background:var(--bg2);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 1rem;gap:.75rem;flex-wrap:nowrap;
+  position:fixed;top:0;left:0;right:0;z-index:200}
+.hdr-brand{font-size:13px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:.5rem}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 0 2px rgba(34,197,94,.2);animation:pulse 2s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(34,197,94,.2)}50%{box-shadow:0 0 0 6px rgba(34,197,94,.05)}}
+.hdr-status{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:600;white-space:nowrap;
+  display:flex;align-items:center;gap:4px}
+.sts-ok{background:var(--gBg);color:var(--g);border:1px solid rgba(34,197,94,.2)}
+.sts-loading{background:var(--yBg);color:var(--y);border:1px solid rgba(251,191,36,.2)}
+.sts-err{background:var(--rBg);color:var(--r);border:1px solid rgba(248,113,113,.2)}
+.hdr-right{margin-left:auto;display:flex;gap:5px;align-items:center}
+.btn{border:none;border-radius:var(--rad);padding:5px 11px;font-size:11px;font-weight:700;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-g{background:var(--g2);color:#fff}
+.btn-g:hover{filter:brightness(1.15)}
+.btn-g:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn-s{background:var(--sf2);color:var(--tx2);border:1px solid var(--bd)}
+.btn-s:hover{background:var(--sf3);color:var(--tx)}
+
+/* ── GAME TABS ── */
+.game-tabs{height:38px;background:var(--bg2);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 .75rem;gap:3px;
+  overflow-x:auto;position:fixed;top:var(--h);left:0;right:0;z-index:199;
+  scrollbar-width:none}
+.game-tabs::-webkit-scrollbar{display:none}
+.gtab{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;
+  cursor:pointer;border:1px solid transparent;background:transparent;
+  color:var(--tx3);transition:.15s;white-space:nowrap;flex-shrink:0}
+.gtab:hover{color:var(--tx2);background:var(--sf)}
+.gtab.on{color:#fff;border-color:transparent}
+
+/* ── LAYOUT ── */
+.page{display:flex;position:fixed;top:90px;left:0;right:0;bottom:0}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--bd);
+  overflow-y:auto;flex-shrink:0;padding:.8rem .75rem}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+.main-area{flex:1;overflow-y:auto;padding:.8rem}
+.main-area::-webkit-scrollbar{width:5px}
+.main-area::-webkit-scrollbar-track{background:transparent}
+.main-area::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+@media(max-width:680px){.sidebar{display:none}.page{top:90px}}
+
+/* ── CARDS ── */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rad2);
+  padding:.8rem .9rem;margin-bottom:.7rem}
+.card-title{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;
+  letter-spacing:.09em;margin-bottom:.65rem;display:flex;align-items:center;gap:5px}
+.card-title::before{content:'';width:2px;height:10px;border-radius:1px;background:var(--g2);flex-shrink:0}
+
+/* ── CONTROLS ── */
+.cr{margin-bottom:.65rem}
+.cl{font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:.28rem;
+  display:flex;justify-content:space-between;align-items:center}
+.cv{font-size:10px;font-weight:700;color:var(--g);background:var(--gBg);padding:1px 7px;border-radius:10px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;
+  background:var(--bd2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+  border-radius:50%;background:var(--g);cursor:pointer;border:2px solid var(--bg)}
+.cbxg{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.cbx{display:flex;align-items:center;gap:4px;font-size:10px;cursor:pointer;
+  padding:4px 6px;border-radius:5px;border:1px solid var(--bd);
+  background:var(--bg3);color:var(--tx3);transition:.12s;user-select:none}
+.cbx.on{border-color:var(--g2);background:var(--gBg);color:var(--g)}
+.cbx input{display:none}
+
+/* ── TABS (content) ── */
+.ctabs{display:flex;gap:3px;margin-bottom:.8rem;flex-wrap:wrap;
+  background:var(--sf);padding:4px;border-radius:var(--rad);border:1px solid var(--bd)}
+.ctab{padding:5px 11px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;
+  border:none;background:transparent;color:var(--tx3);transition:.12s;white-space:nowrap}
+.ctab.on{background:var(--sf2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cpanel{display:none}.cpanel.on{display:block}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;gap:6px;margin-bottom:.7rem}
+.kpi-row.g4{grid-template-columns:repeat(4,1fr)}
+.kpi-row.g3{grid-template-columns:repeat(3,1fr)}
+.kpi{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rad);padding:.5rem .6rem;text-align:center}
+.kv{font-size:15px;font-weight:800;line-height:1.2}
+.kl{font-size:9px;color:var(--tx3);margin-top:2px}
+.kpi.red .kv{color:var(--r)}.kpi.grn .kv{color:var(--g)}
+.kpi.ylw .kv{color:var(--y)}.kpi.blu .kv{color:var(--b)}
+
+/* ── BALLS ── */
+.ball{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+  font-weight:800;flex-shrink:0;transition:.1s;cursor:default}
+.ball:hover{transform:scale(1.18)}
+.bxs{width:20px;height:20px;font-size:9px}
+.bsm{width:26px;height:26px;font-size:10px}
+.bmd{width:32px;height:32px;font-size:12px}
+.blg{width:38px;height:38px;font-size:13px}
+.bxl{width:44px;height:44px;font-size:15px}
+/* Heat tiers */
+.t1{background:#7f1d1d;color:#fca5a5}
+.t2{background:#78350f;color:#fde68a}
+.t3{background:#3d5016;color:#bef264}
+.t4{background:#0c3366;color:#93c5fd}
+.t5{background:#2e1065;color:#c4b5fd}
+.t6{background:var(--sf3);color:var(--tx3);border:1px solid var(--bd2)}
+.t-sp{background:#581c87;color:#e9d5ff;border:2px solid var(--p)}
+.t-new{background:#134e4a;color:#6ee7b7;border:2px solid #10b981;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+/* ── DRAW LIST ── */
+.dscroll{max-height:440px;overflow-y:auto;border:1px solid var(--bd);border-radius:var(--rad);background:var(--bg3)}
+.drow{display:flex;align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid var(--bd)}
+.drow:last-child{border-bottom:none}
+.drow:hover{background:var(--sf)}
+.ddate{width:52px;font-size:9px;color:var(--tx3);flex-shrink:0;font-weight:500}
+.dno{font-size:9px;color:var(--tx3);flex-shrink:0;width:38px}
+.dballs{display:flex;gap:3px;flex:1;flex-wrap:wrap;align-items:center}
+
+/* ── PREDICTIONS ── */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:.6rem}
+.pc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rad2);
+  padding:.8rem;position:relative;overflow:hidden;transition:.15s}
+.pc:hover{border-color:var(--bd2);background:var(--sf2)}
+.pstripe{position:absolute;top:0;left:0;right:0;height:3px}
+.pbadge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;margin-bottom:.3rem}
+.pname{font-size:11px;font-weight:800;margin-bottom:.3rem;color:var(--tx)}
+.pballs{display:flex;gap:4px;flex-wrap:wrap;margin:.3rem 0;align-items:center}
+.pnote{font-size:10px;color:var(--tx3);line-height:1.5}
+.pcbar{height:3px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:.45rem}
+.pcfill{height:100%;border-radius:2px}
+.pcscore{font-size:9px;color:var(--tx3);margin-top:3px;display:flex;justify-content:space-between}
+.cpybtn{background:var(--sf3);border:1px solid var(--bd2);border-radius:5px;
+  padding:2px 6px;font-size:9px;font-weight:700;cursor:pointer;color:var(--tx2);transition:.12s}
+.cpybtn:hover{background:var(--g2);color:#fff;border-color:var(--g2)}
+.cpybtn.ok{background:var(--g2)!important;color:#fff!important}
+
+/* ── BACKTEST ── */
+.btkpis{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:.7rem}
+@media(max-width:500px){.btkpis{grid-template-columns:repeat(3,1fr)}}
+.bkpi{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rad);padding:.45rem .5rem;text-align:center}
+.bkn{font-size:15px;font-weight:800}.bkl{font-size:9px;color:var(--tx3);margin-top:2px}
+.brow{display:flex;align-items:center;gap:4px;padding:4px 7px;border-bottom:1px solid var(--bd)}
+.brow:hover{background:var(--sf)}
+.bhit{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:800;flex-shrink:0}
+.bh5{background:#14532d;color:#86efac}.bh4{background:#1e3a5f;color:#93c5fd}
+.bh3{background:#365314;color:#bef264}.bh2{background:var(--sf2);color:var(--tx3)}
+.bh0{background:var(--bg3);color:var(--bd2);border:1px solid var(--bd)}
+.alg-bar{display:flex;align-items:center;gap:5px;padding:3px 5px;background:var(--bg3);border-radius:5px;margin-bottom:3px}
+.alg-fill{height:7px;border-radius:4px}
+
+/* ── FREQ ── */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.frow{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.fn{width:18px;font-size:9px;text-align:right;color:var(--tx3);font-weight:700;flex-shrink:0}
+.ftrack{flex:1;height:10px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.ffill{height:100%;border-radius:2px}
+.fcnt{font-size:10px;min-width:48px;flex-shrink:0;display:flex;align-items:center;gap:3px}
+
+/* ── HEATMAP ── */
+.hmap{display:flex;flex-wrap:wrap;gap:4px;padding:.4rem}
+.hcell{border-radius:6px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;width:36px;height:42px;cursor:pointer;transition:.12s;
+  border:1px solid transparent}
+.hcell:hover{transform:scale(1.12);z-index:2}
+.hn{font-size:11px;font-weight:800}
+.hc{font-size:8px;opacity:.7}
+
+/* ── DIGIT GAME ── */
+.dig-pred{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.7rem}
+.dig-pc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rad);padding:.65rem}
+.dig-num{font-size:22px;font-weight:900;letter-spacing:.2em;color:var(--tx);margin:.3rem 0}
+.dpos-wrap{display:grid;gap:.5rem}
+.dpos{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rad);padding:.65rem}
+.dpt{font-size:10px;font-weight:700;color:var(--tx2);margin-bottom:.4rem}
+.dbars{display:flex;gap:3px;align-items:flex-end;height:50px}
+.dbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dbfill{width:100%;border-radius:2px 2px 0 0;min-height:2px}
+.dbn{font-size:8px;color:var(--tx3);font-weight:700}
+
+/* ── OVERLAY ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;
+  align-items:center;justify-content:center}
+.ov.show{display:flex}
+.ov-box{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--rad3);
+  padding:1.5rem 1.8rem;max-width:420px;width:90%;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.ov-title{font-size:15px;font-weight:800;margin-bottom:.3rem}
+.ov-sub{font-size:10px;color:var(--tx2);margin-bottom:.9rem;line-height:1.6}
+.ov-icon{font-size:36px;text-align:center;margin-bottom:.6rem;animation:bob .9s ease infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.ov-log{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--rad);
+  padding:.5rem .7rem;font-size:10px;line-height:1.9;max-height:140px;overflow-y:auto;font-family:monospace}
+.ov-prog{height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:.7rem}
+.ov-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g2),var(--g));transition:width .5s}
+.ov-foot{margin-top:.8rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1rem;right:1rem;z-index:999;background:var(--g2);color:#fff;
+  border-radius:var(--rad);padding:.5rem .9rem;font-size:11px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;align-items:center;gap:.4rem}
+.toast.show{display:flex;animation:slR .3s ease}
+@keyframes slR{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── MISC ── */
+.infobar{background:var(--bBg);border:1px solid rgba(96,165,250,.15);border-radius:var(--rad);
+  padding:.5rem .7rem;font-size:10px;color:var(--b);line-height:1.7}
+.warnbar{background:var(--rBg);border:1px solid rgba(248,113,113,.2);border-radius:var(--rad);
+  padding:.5rem .7rem;font-size:10px;color:var(--r);line-height:1.7;margin-top:.7rem}
+.divr{border:none;border-top:1px solid var(--bd);margin:.65rem 0}
+.chip{font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px}
+.tag{font-size:9px;font-weight:700;padding:2px 5px;border-radius:7px}
+.tg-hot{background:var(--rBg);color:var(--r)}
+.tg-warm{background:var(--oBg);color:var(--o)}
+.tg-ok{background:var(--gBg);color:var(--g)}
+.tg-cold{background:var(--bg3);color:var(--tx3)}
+.spin{width:11px;height:11px;border:2px solid var(--bd2);border-top-color:var(--g);
+  border-radius:50%;animation:spin .6s linear infinite;display:inline-block;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--tx3)}
+.ei{font-size:38px;margin-bottom:.5rem}.et{font-size:13px;font-weight:700;color:var(--tx2)}
+.trend-u{color:var(--g);font-size:9px}.trend-d{color:var(--r);font-size:9px}
+.trend-s{color:var(--tx3);font-size:9px}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="pulse"></div>
+    台灣彩券 AI V7.0
+  </div>
+  <div class="hdr-status sts-loading" id="mainStatus">
+    <div class="spin"></div><span id="mainStatusTxt">初始化…</span>
+  </div>
+  <div class="hdr-right">
+    <div style="font-size:9px;color:var(--tx3)" id="lastUpdate">—</div>
+    <button class="btn btn-s" onclick="runAnalysis()" id="runBtn">⚡ 分析</button>
+    <button class="btn btn-g" onclick="triggerFetch()" id="fetchBtn">🔄 更新</button>
+  </div>
+</div>
+
+<!-- ══ GAME TABS ══ -->
+<div class="game-tabs" id="gameTabs"></div>
+
+<!-- ══ OVERLAY ══ -->
+<div class="ov" id="ov">
+  <div class="ov-box">
+    <div class="ov-icon" id="ovIcon">🌐</div>
+    <div class="ov-title" id="ovTitle">獲取最新開獎資料</div>
+    <div class="ov-sub" id="ovSub">直連台灣彩券官方 API，自動同步最新開獎號碼</div>
+    <div class="ov-log" id="ovLog"></div>
+    <div class="ov-prog"><div class="ov-bar" id="ovBar" style="width:0"></div></div>
+    <div class="ov-foot" id="ovFoot"></div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">✅ <span id="toastTxt"></span></div>
+
+<!-- ══ PAGE ══ -->
+<div class="page">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <!-- Game info -->
+  <div class="card" style="margin-bottom:.7rem">
+    <div class="card-title">🎲 彩券資訊</div>
+    <div id="sideInfo"></div>
+  </div>
+  <!-- Data status -->
+  <div class="kpi-row g3" style="margin-bottom:.7rem">
+    <div class="kpi"><div class="kv" id="kPeriods">0</div><div class="kl">期數</div></div>
+    <div class="kpi grn"><div class="kv" id="kNew">0</div><div class="kl">新增</div></div>
+    <div class="kpi"><div class="kv" id="kLatest" style="font-size:11px">—</div><div class="kl">最新</div></div>
+  </div>
+  <!-- Settings -->
+  <div class="card" style="margin-bottom:.7rem">
+    <div class="card-title">⚙️ 設定</div>
+    <div class="cr">
+      <div class="cl">分析期數 <span class="cv" id="pV">50</span></div>
+      <input type="range" id="pS" min="10" max="100" value="50" oninput="ss()">
+    </div>
+    <div class="cr">
+      <div class="cl">預測組數 <span class="cv" id="gV">8</span></div>
+      <input type="range" id="gS" min="2" max="12" value="8" oninput="ss()">
+    </div>
+    <div class="cr">
+      <div class="cl">回測期數 <span class="cv" id="bV">15</span></div>
+      <input type="range" id="bS" min="5" max="30" value="15" oninput="ss()">
+    </div>
+    <div class="cr">
+      <div class="cl" style="margin-bottom:.35rem">演算法</div>
+      <div class="cbxg" id="algoCbx"></div>
+    </div>
+    <button class="btn btn-g" style="width:100%;justify-content:center;margin-top:.4rem" onclick="runAnalysis()">▶ 執行分析</button>
+  </div>
+  <!-- Algo legend -->
+  <div class="card">
+    <div class="card-title">🤖 演算法說明</div>
+    <div style="font-size:10px;color:var(--tx2);line-height:2.1">
+      <div><span style="color:var(--r)">A1</span> 指數加權頻率</div>
+      <div><span style="color:var(--o)">A2</span> 近期共現搭配</div>
+      <div><span style="color:var(--y)">A3</span> 遺漏補位回歸</div>
+      <div><span style="color:var(--g)">A4</span> 多窗口動能</div>
+      <div><span style="color:var(--b)">A5</span> 排序位置偏好</div>
+      <div><span style="color:var(--p)">A6</span> 連莊延續機率</div>
+      <div><span style="color:var(--c)">A7</span> 個別週期峰值</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-area">
+  <div id="gameHeader" style="margin-bottom:.8rem"></div>
+  <div class="ctabs">
+    <div class="ctab on" onclick="swT('pred',this)">🎯 預測</div>
+    <div class="ctab" onclick="swT('back',this)">📊 回測</div>
+    <div class="ctab" onclick="swT('freq',this)">📈 頻率</div>
+    <div class="ctab" onclick="swT('draw',this)">📋 開獎</div>
+    <div class="ctab" onclick="swT('heat',this)">🔥 熱力</div>
+  </div>
+  <div id="pred" class="cpanel on"></div>
+  <div id="back" class="cpanel"></div>
+  <div id="freq" class="cpanel"></div>
+  <div id="draw" class="cpanel"></div>
+  <div id="heat" class="cpanel"></div>
+  <div class="warnbar">⚠️ 彩券為純隨機事件，AI 統計分析僅供學術娛樂參考，不保證中獎。請理性投注、量力而為。未滿18歲不得購買彩券。</div>
+</div>
+
+</div><!-- page -->
+
+<script>
+// ══════════════════════════════════════════════════════
+// OFFICIAL TAIWAN LOTTERY API
+// ══════════════════════════════════════════════════════
+const API = 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery';
+// ROC (民國) year = Gregorian year - 1911
+const toROC = y => y - 1911;
+
+const GAMES = {
+  lotto649:{
+    id:'lotto649', name:'大樂透', emoji:'🔴', short:'大樂透',
+    endpoint:'Lotto649Result',
+    pool1:49, pick1:6, hasBonus:true, bonusPool:49,
+    freq:'週一、四', col:'#f87171', grad:'linear-gradient(135deg,#7f1d1d,#f87171)',
+    type:'ball', digits:0,
+    // how to extract numbers from API response item
+    parse(item){
+      const n=[];
+      for(let i=1;i<=6;i++){const v=item[`drawNum${i}`]||item[`num${i}`]||item[`no${i}`];if(v)n.push(+v);}
+      if(!n.length)this._tryGeneric(item,n,6,49);
+      n.sort((a,b)=>a-b);
+      const bonus=+(item.specialNum1||item.specialNum||item.bonusNum||item.addNum||0);
+      return{n,bonus:bonus||null};
+    },
+    _tryGeneric(item,arr,pick,pool){for(const k of Object.keys(item)){const v=+item[k];if(Number.isInteger(v)&&v>=1&&v<=pool&&!arr.includes(v)){arr.push(v);if(arr.length>=pick)break;}}}
+  },
+  super638:{
+    id:'super638', name:'威力彩', emoji:'🟣', short:'威力彩',
+    endpoint:'SuperLotto638Result',
+    pool1:38, pick1:6, hasBonus:true, bonusPool:8,
+    freq:'週一、四', col:'#c084fc', grad:'linear-gradient(135deg,#3b0764,#c084fc)',
+    type:'ball', digits:0,
+    parse(item){
+      const n=[];
+      for(let i=1;i<=6;i++){const v=item[`frontNum${i}`]||item[`num${i}`]||item[`drawNum${i}`];if(v)n.push(+v);}
+      if(!n.length)this._tryGeneric(item,n,6,38);
+      n.sort((a,b)=>a-b);
+      const bonus=+(item.backNum1||item.backNum||item.specialNum||item.bonusNum||0);
+      return{n,bonus:bonus||null};
+    },
+    _tryGeneric(item,arr,pick,pool){for(const k of Object.keys(item)){const v=+item[k];if(Number.isInteger(v)&&v>=1&&v<=pool&&!arr.includes(v)){arr.push(v);if(arr.length>=pick)break;}}}
+  },
+  daily539:{
+    id:'daily539', name:'今彩539', emoji:'🟢', short:'今彩539',
+    endpoint:'Daily539Result',
+    pool1:39, pick1:5, hasBonus:false, bonusPool:0,
+    freq:'每日', col:'#22c55e', grad:'linear-gradient(135deg,#14532d,#22c55e)',
+    type:'ball', digits:0,
+    parse(item){
+      const n=[];
+      for(let i=1;i<=5;i++){const v=item[`drawNum${i}`]||item[`num${i}`];if(v)n.push(+v);}
+      if(!n.length){for(const k of Object.keys(item)){const v=+item[k];if(Number.isInteger(v)&&v>=1&&v<=39&&!n.includes(v)){n.push(v);if(n.length>=5)break;}}}
+      return{n:n.sort((a,b)=>a-b),bonus:null};
+    }
+  },
+  lotto1224:{
+    id:'lotto1224', name:'雙贏彩', emoji:'🔵', short:'雙贏彩',
+    endpoint:'Lotto1224Result',
+    pool1:24, pick1:12, hasBonus:false, bonusPool:0,
+    freq:'週二、五', col:'#60a5fa', grad:'linear-gradient(135deg,#1e3a5f,#60a5fa)',
+    type:'ball', digits:0,
+    parse(item){
+      const n=[];
+      for(let i=1;i<=12;i++){const v=item[`drawNum${i}`]||item[`num${i}`];if(v)n.push(+v);}
+      return{n:n.sort((a,b)=>a-b),bonus:null};
+    }
+  },
+  lotto49m6:{
+    id:'lotto49m6', name:'49樂合彩', emoji:'🟡', short:'49樂合',
+    endpoint:'Lotto49M6Result',
+    pool1:49, pick1:6, hasBonus:false, bonusPool:0,
+    freq:'週一、四', col:'#fbbf24', grad:'linear-gradient(135deg,#78350f,#fbbf24)',
+    type:'ball', digits:0,
+    parse(item){
+      const n=[];
+      for(let i=1;i<=6;i++){const v=item[`drawNum${i}`]||item[`num${i}`];if(v)n.push(+v);}
+      return{n:n.sort((a,b)=>a-b),bonus:null};
+    }
+  },
+  lotto39m5:{
+    id:'lotto39m5', name:'39樂合彩', emoji:'🟤', short:'39樂合',
+    endpoint:'Lotto39M5Result',
+    pool1:39, pick1:5, hasBonus:false, bonusPool:0,
+    freq:'每日', col:'#a78bfa', grad:'linear-gradient(135deg,#4c1d95,#a78bfa)',
+    type:'ball', digits:0,
+    parse(item){
+      const n=[];
+      for(let i=1;i<=5;i++){const v=item[`drawNum${i}`]||item[`num${i}`];if(v)n.push(+v);}
+      return{n:n.sort((a,b)=>a-b),bonus:null};
+    }
+  },
+  lotto3d:{
+    id:'lotto3d', name:'3星彩', emoji:'⭐', short:'3星彩',
+    endpoint:'Lotto3DResult',
+    pool1:0, pick1:0, hasBonus:false, bonusPool:0,
+    freq:'每日', col:'#fb923c', grad:'linear-gradient(135deg,#7c2d12,#fb923c)',
+    type:'digit', digits:3,
+    parse(item){
+      const n=item.drawNum||item.num||item.firstNum||'000';
+      return{n:String(n).padStart(3,'0'),bonus:null};
+    }
+  },
+  lotto4d:{
+    id:'lotto4d', name:'4星彩', emoji:'💫', short:'4星彩',
+    endpoint:'Lotto4DResult',
+    pool1:0, pick1:0, hasBonus:false, bonusPool:0,
+    freq:'每日', col:'#f472b6', grad:'linear-gradient(135deg,#831843,#f472b6)',
+    type:'digit', digits:4,
+    parse(item){
+      const n=item.drawNum||item.num||item.firstNum||'0000';
+      return{n:String(n).padStart(4,'0'),bonus:null};
+    }
+  }
+};
+
+// ── BUILT-IN SEED DATA (from news, keeps app working without fetch) ──
+const SEEDS={
+  daily539:[
+    {d:'06/29',n:[11,15,30,34,36]},{d:'06/27',n:[4,14,21,31,32]},
+    {d:'06/26',n:[4,14,21,31,32]},{d:'06/06',n:[4,6,29,36,37]},
+    {d:'05/30',n:[2,3,4,13,39]},{d:'05/29',n:[12,15,20,34,35]},
+    {d:'05/28',n:[6,9,12,19,31]},{d:'05/27',n:[2,3,18,19,21]},
+    {d:'05/26',n:[2,7,11,14,37]},{d:'05/25',n:[5,6,12,36,37]},
+    {d:'05/23',n:[6,15,16,24,38]},{d:'05/22',n:[4,8,15,16,37]},
+    {d:'05/21',n:[9,25,28,34,36]},{d:'05/20',n:[1,20,21,23,35]},
+    {d:'05/19',n:[4,6,24,31,32]},{d:'05/18',n:[8,15,20,32,33]},
+    {d:'05/16',n:[2,11,28,32,33]},{d:'05/15',n:[1,13,23,25,36]},
+    {d:'05/14',n:[8,18,28,35,39]},{d:'05/13',n:[2,6,7,9,23]},
+    {d:'05/12',n:[1,4,12,22,26]},{d:'05/11',n:[2,13,21,36,37]},
+    {d:'05/09',n:[11,18,21,22,25]},{d:'05/08',n:[18,19,23,26,28]},
+    {d:'05/07',n:[1,6,18,25,36]},{d:'05/06',n:[4,10,11,34,39]},
+    {d:'05/05',n:[8,16,24,27,37]},{d:'05/04',n:[8,22,26,36,39]},
+    {d:'05/02',n:[8,9,17,25,38]},{d:'05/01',n:[2,3,14,16,20]},
+    {d:'04/30',n:[6,15,27,30,31]},{d:'04/29',n:[2,6,22,32,36]},
+    {d:'04/28',n:[7,8,21,35,38]},{d:'04/27',n:[8,18,20,23,27]},
+    {d:'04/25',n:[3,20,21,22,33]},{d:'04/24',n:[16,21,25,29,34]},
+    {d:'04/23',n:[2,10,17,25,35]},{d:'04/22',n:[5,7,24,38,39]},
+    {d:'04/21',n:[1,6,14,26,28]},{d:'04/20',n:[3,4,5,20,36]},
+    {d:'04/18',n:[7,25,26,29,31]},{d:'04/17',n:[1,2,7,16,26]},
+    {d:'04/16',n:[6,8,12,21,30]},{d:'04/15',n:[2,9,11,29,30]},
+    {d:'04/14',n:[9,14,27,29,33]},{d:'04/13',n:[18,30,31,37,38]},
+    {d:'04/11',n:[7,12,17,24,31]},{d:'04/10',n:[9,21,25,27,30]}
+  ],
+  lotto649:[
+    {d:'06/26',n:[11,19,23,24,29,41],bonus:1},
+  ],
+  super638:[
+    {d:'06/29',n:[5,6,9,15,16,33],bonus:5},
+    {d:'06/06',n:[4,12,13,27,29,32],bonus:7},
+  ],
+  lotto1224:[
+    {d:'06/06',n:[2,4,7,8,9,13,14,15,18,22,23,24]},
+  ],
+  lotto3d:[
+    {d:'06/29',n:'067'},{d:'06/06',n:'355'},
+  ],
+  lotto4d:[
+    {d:'06/29',n:'7740'},{d:'06/06',n:'7098'},
+  ]
+};
+
+// ── STATE ──
+let CG='daily539';
+let DB={};  // {gameId: [{d, n, bonus?, period?, isNew?}]}
+Object.keys(GAMES).forEach(id=>{
+  DB[id]=SEEDS[id]?SEEDS[id].map(x=>({...x})):[];
+});
+let newlyAdded={};Object.keys(GAMES).forEach(k=>newlyAdded[k]=0);
+let EA=new Set(['a1','a2','a3','a4','a5','a6','a7']);
+
+// ── ALGOS CONFIG ──
+const ALGOS=[
+  {id:'a1',n:'A1頻率',c:'var(--r)'},{id:'a2',n:'A2共現',c:'var(--o)'},
+  {id:'a3',n:'A3補位',c:'var(--y)'},{id:'a4',n:'A4動能',c:'var(--g)'},
+  {id:'a5',n:'A5位置',c:'var(--b)'},{id:'a6',n:'A6連莊',c:'var(--p)'},
+  {id:'a7',n:'A7週期',c:'var(--c)'},
+];
+const STRIPES=[
+  'linear-gradient(90deg,#7f1d1d,#f87171)',
+  'linear-gradient(90deg,#78350f,#fb923c)',
+  'linear-gradient(90deg,#14532d,#22c55e)',
+  'linear-gradient(90deg,#1e3a5f,#60a5fa)',
+  'linear-gradient(90deg,#3b0764,#c084fc)',
+  'linear-gradient(90deg,#374151,#9ca3af)',
+  'linear-gradient(90deg,#7c2d12,#fb923c)',
+  'linear-gradient(90deg,#831843,#f472b6)',
+  'linear-gradient(90deg,#134e4a,#22d3ee)',
+  'linear-gradient(90deg,#1a2e1a,#4ade80)',
+  'linear-gradient(90deg,#1c1917,#78716c)',
+  'linear-gradient(90deg,#0c4a6e,#38bdf8)',
+];
+
+// ══════════════════════════════════════════════════════
+// API FETCH – calls official api.taiwanlottery.com
+// ══════════════════════════════════════════════════════
+function ovLog(msg,t=''){
+  const l=document.getElementById('ovLog');
+  const c=t==='ok'?'var(--g)':t==='err'?'var(--r)':t==='info'?'var(--b)':'var(--tx2)';
+  const ic={ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'}[t]||'⏳';
+  l.innerHTML+=`<div style="color:${c}">${ic} ${msg}</div>`;
+  l.scrollTop=l.scrollHeight;
+}
+function ovProg(p){document.getElementById('ovBar').style.width=p+'%';}
+
+async function fetchGameFromAPI(gameId){
+  const g=GAMES[gameId];
+  const now=new Date();
+  const rocYear=toROC(now.getFullYear());
+  const month=now.getMonth()+1;
+  // Fetch last 4 months to get enough data
+  const startYear=month<=4?rocYear-1:rocYear;
+  const startMonth=month<=4?month+8:month-4;
+  const endYear=rocYear;
+  const endMonth=month;
+
+  const params=`StartYear=${startYear}&StartMonth=${startMonth}&EndYear=${endYear}&EndMonth=${endMonth}&PageNum=1&PageSize=200`;
+  const url=`${API}/${g.endpoint}?${params}`;
+
+  ovLog(`${g.emoji} 查詢 ${g.name}…`);
+  ovLog(`端點：${g.endpoint}`);
+  ovProg(20);
+
+  const resp=await fetch(url,{
+    headers:{'Accept':'application/json','Content-Type':'application/json'},
+    mode:'cors'
+  });
+
+  if(!resp.ok) throw new Error(`HTTP ${resp.status} – ${g.endpoint}`);
+  const data=await resp.json();
+  ovProg(60);
+
+  // Parse: try different response wrappers
+  const items=data.content||data.gameResult||data.result||data.data||data.items||
+    (Array.isArray(data)?data:[]);
+
+  if(!items||!items.length) throw new Error(`${g.name} 回傳空資料`);
+
+  ovLog(`取得 ${items.length} 筆原始資料`,'info');
+
+  const existing=new Set(DB[gameId].map(r=>r.d));
+  let added=0;
+  const newRows=[];
+
+  for(const item of items){
+    // Parse date (try multiple field names)
+    const rawDate=item.lotteryDate||item.drawDate||item.date||item.openDate||'';
+    const d=parseDate(rawDate);
+    if(!d) continue;
+
+    // Parse numbers
+    let parsed;
+    try{ parsed=g.parse(item); }catch(e){ continue; }
+    if(!parsed||!parsed.n) continue;
+
+    // Validate
+    if(g.type==='ball'){
+      if(!Array.isArray(parsed.n)||parsed.n.length!==g.pick1) continue;
+      if(parsed.n.some(x=>isNaN(x)||x<1||x>g.pool1)) continue;
+    } else {
+      if(typeof parsed.n!=='string'||parsed.n.length!==g.digits) continue;
+    }
+
+    if(existing.has(d)) continue;
+    existing.add(d);
+    const row={d,n:parsed.n,isNew:true};
+    if(parsed.bonus) row.bonus=parsed.bonus;
+    const period=item.period||item.issueNum||item.drawNo||'';
+    if(period) row.period=String(period);
+    newRows.push(row);
+    added++;
+  }
+
+  // Sort new rows by date desc and merge
+  newRows.sort((a,b)=>b.d.localeCompare(a.d));
+  DB[gameId]=[...newRows,...DB[gameId]];
+  // Re-sort all by date desc
+  DB[gameId].sort((a,b)=>b.d.localeCompare(a.d));
+  newlyAdded[gameId]+=added;
+  ovProg(90);
+  return added;
+}
+
+// Parse ROC or common date strings to MM/DD
+function parseDate(raw){
+  if(!raw) return null;
+  raw=String(raw).trim();
+  // 115/06/29 or 115-06-29
+  let m=raw.match(/^(\d{3})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if(m) return String(m[2]).padStart(2,'0')+'/'+String(m[3]).padStart(2,'0');
+  // 2026/06/29 or 2026-06-29
+  m=raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if(m) return String(m[2]).padStart(2,'0')+'/'+String(m[3]).padStart(2,'0');
+  return null;
+}
+
+async function triggerFetch(gameId){
+  const gid=gameId||CG;
+  const g=GAMES[gid];
+  const btn=document.getElementById('fetchBtn');
+  btn.disabled=true;
+  const ov=document.getElementById('ov');ov.classList.add('show');
+  document.getElementById('ovLog').innerHTML='';
+  document.getElementById('ovIcon').textContent=g.emoji;
+  document.getElementById('ovTitle').textContent=`更新 ${g.name} 資料`;
+  document.getElementById('ovSub').textContent='直連台灣彩券官方 API…';
+  document.getElementById('ovFoot').innerHTML='';
+  ovProg(5);
+
+  try{
+    const added=await fetchGameFromAPI(gid);
+    ovProg(100);
+    if(added>0){
+      ovLog(`成功新增 ${added} 期！`,'ok');
+      DB[gid].filter(r=>r.isNew).slice(0,5).forEach(r=>{
+        const ns=g.type==='ball'?r.n.join(' ')+(r.bonus?` [${r.bonus}]`:''):r.n;
+        ovLog(`  ${r.d}：${ns}`,'ok');
+      });
+      document.getElementById('ovIcon').textContent='🎉';
+      document.getElementById('ovTitle').textContent=`成功新增 ${added} 期！`;
+      document.getElementById('ovSub').textContent=`${g.name} 目前共 ${DB[gid].length} 期資料`;
+      setStatus('ok',`${g.name} 已更新，共 ${DB[gid].length} 期`);
+      setTimeout(()=>{ov.classList.remove('show');runAnalysis();},1800);
+    } else {
+      ovLog('資料已是最新，無新期數','info');
+      document.getElementById('ovIcon').textContent='✅';
+      document.getElementById('ovTitle').textContent='資料已是最新';
+      document.getElementById('ovSub').textContent=`${g.name} 無新資料`;
+      setStatus('ok',`${g.name} 已是最新`);
+      setTimeout(()=>ov.classList.remove('show'),1500);
+    }
+  } catch(err){
+    ovProg(100);
+    ovLog(`API 錯誤：${err.message}`,'err');
+    ovLog('可能原因：CORS、網路、API 格式變動','warn');
+    document.getElementById('ovIcon').textContent='⚠️';
+    document.getElementById('ovTitle').textContent='更新失敗';
+    document.getElementById('ovSub').textContent='使用內建資料繼續分析。可手動輸入號碼補充。';
+    document.getElementById('ovFoot').innerHTML=`
+      <button onclick="showManualInput()" style="background:var(--g2);color:#fff;border:none;
+        border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">✏️ 手動輸入</button>
+      <button onclick="document.getElementById('ov').classList.remove('show')"
+        style="background:var(--sf2);color:var(--tx);border:1px solid var(--bd);
+          border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">繼續使用</button>`;
+    setStatus('err',`${g.name} 更新失敗（使用內建資料）`);
+  } finally { btn.disabled=false; }
+}
+
+function showManualInput(){
+  document.getElementById('ov').classList.remove('show');
+  const g=GAMES[CG];
+  const d=prompt(`日期（MM/DD，例如 06/30）：`);
+  if(!d||!/^\d{2}\/\d{2}$/.test(d))return;
+  if(DB[CG].find(x=>x.d===d)){toast(`${d} 已存在`);return;}
+  if(g.type==='ball'){
+    const raw=prompt(`${g.pick1} 個號碼（空格分隔，1-${g.pool1}）：`);
+    if(!raw)return;
+    const n=[...new Set(raw.trim().split(/\s+/).map(Number).filter(x=>x>=1&&x<=g.pool1))].sort((a,b)=>a-b);
+    if(n.length!==g.pick1){alert(`需要 ${g.pick1} 個不重複號碼`);return;}
+    const row={d,n,isNew:true};
+    if(g.hasBonus){const b=+prompt(`特別號/第二區（1-${g.bonusPool}）：`)||0;if(b)row.bonus=b;}
+    DB[CG].unshift(row);newlyAdded[CG]++;
+  } else {
+    const n=prompt(`${g.digits} 位數字（含前導零）：`);
+    if(!n||n.length!==g.digits||!/^\d+$/.test(n))return;
+    DB[CG].unshift({d,n,isNew:true});newlyAdded[CG]++;
+  }
+  toast(`✅ 已新增 ${d}`);runAnalysis();
+}
+
+// ══════════════════════════════════════════════════════
+// INIT UI
+// ══════════════════════════════════════════════════════
+(function initUI(){
+  const tabs=document.getElementById('gameTabs');
+  Object.values(GAMES).forEach(g=>{
+    const el=document.createElement('div');
+    el.className='gtab'+(g.id===CG?' on':'');
+    if(g.id===CG){el.style.background=g.grad;el.style.color='#fff';}
+    el.textContent=`${g.emoji} ${g.name}`;
+    el.onclick=()=>switchGame(g.id);
+    tabs.appendChild(el);
+  });
+  const cbxEl=document.getElementById('algoCbx');
+  ALGOS.forEach(a=>{
+    const d=document.createElement('div');d.className='cbx on';
+    d.innerHTML=`<input type="checkbox" checked><span style="color:${a.c}">${a.n}</span>`;
+    d.onclick=function(){this.classList.toggle('on');EA[this.classList.contains('on')?'add':'delete'](a.id);};
+    cbxEl.appendChild(d);
+  });
+  ss();
+  switchGame('daily539',false);
+  // Auto fetch on load
+  setStatus('loading','正在從台灣彩券官方 API 更新資料…');
+  triggerFetch('daily539').catch(()=>{});
+  // Auto-refresh every 30min
+  setInterval(()=>{ if(document.visibilityState==='visible') triggerFetch(CG).catch(()=>{}); },30*60*1000);
+})();
+
+function ss(){
+  document.getElementById('pV').textContent=document.getElementById('pS').value;
+  document.getElementById('gV').textContent=document.getElementById('gS').value;
+  document.getElementById('bV').textContent=document.getElementById('bS').value;
+}
+function setStatus(type,msg){
+  const el=document.getElementById('mainStatus');
+  const t=document.getElementById('mainStatusTxt');
+  el.className='hdr-status sts-'+type;
+  el.innerHTML=type==='loading'?`<div class="spin"></div>`:'';
+  t.textContent=msg;
+  el.appendChild(t);
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastTxt').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function switchGame(id,doAnalysis=true){
+  CG=id;
+  const g=GAMES[id];
+  document.querySelectorAll('.gtab').forEach((el,i)=>{
+    const gid=Object.values(GAMES)[i]?.id;
+    el.classList.toggle('on',gid===id);
+    el.style.background=gid===id?GAMES[gid].grad:'';
+    el.style.color=gid===id?'#fff':'';
+  });
+  document.getElementById('gameHeader').innerHTML=`
+    <div style="border-radius:var(--rad2);padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;
+      background:${g.grad}18;border:1px solid ${g.col}28;margin-bottom:0">
+      <span style="font-size:24px">${g.emoji}</span>
+      <div>
+        <div style="font-size:15px;font-weight:900;color:${g.col}">${g.name}</div>
+        <div style="font-size:10px;color:var(--tx2);display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2px">
+          ${g.type==='ball'?`<span>🎱 1–${g.pool1}</span><span>✅ ${g.pick1}個</span>${g.hasBonus?`<span>⭐ 特別球1–${g.bonusPool}</span>`:''}`:
+          `<span>🔢 ${g.digits}位數字</span>`}
+          <span>📅 ${g.freq}</span>
+          <span style="color:var(--g)">共 ${DB[id].length} 期</span>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('sideInfo').innerHTML=`
+    <div style="font-size:12px;font-weight:800;color:${g.col};margin-bottom:.3rem">${g.emoji} ${g.name}</div>
+    <div style="font-size:10px;color:var(--tx2);line-height:1.9">
+      ${g.type==='ball'?`號碼池：1–${g.pool1}　選${g.pick1}個${g.hasBonus?`<br>特別球：1–${g.bonusPool}`:''}`:
+      `${g.digits}位數字彩券`}<br>開獎：${g.freq}
+    </div>`;
+  updKPIs();
+  const sl=document.getElementById('pS');
+  sl.max=Math.min(Math.max(DB[id].length,10),100);
+  if(doAnalysis&&DB[id].length>=5) runAnalysis();
+  else renderEmpty(id);
+}
+
+function updKPIs(){
+  const n=DB[CG].length;
+  document.getElementById('kPeriods').textContent=n;
+  document.getElementById('kNew').textContent=newlyAdded[CG];
+  document.getElementById('kLatest').textContent=n>0?DB[CG][0].d:'—';
+  document.getElementById('lastUpdate').textContent=`最新：${n>0?DB[CG][0].d:'—'}`;
+}
+function renderEmpty(id){
+  const g=GAMES[id];
+  const h=`<div class="empty"><div class="ei">${g.emoji}</div><div class="et">${g.name} — 資料不足</div>
+    <p style="margin:.5rem 0 1rem;font-size:11px;color:var(--tx3)">點「🔄 更新」從官方 API 取得開獎資料</p>
+    <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-g" onclick="triggerFetch()">🔄 立即更新</button>
+      <button class="btn btn-s" onclick="showManualInput()">✏️ 手動輸入</button>
+    </div></div>`;
+  ['pred','back','freq','draw','heat'].forEach(p=>document.getElementById(p).innerHTML=h);
+}
+
+// ══════════════════════════════════════════════════════
+// AI ALGORITHMS (7 methods, ball games)
+// ══════════════════════════════════════════════════════
+function sa1(d,p){
+  const s=new Array(p+1).fill(0),N=d.length;
+  d.forEach((r,i)=>{const w=Math.exp(-i*2.5/N);r.n.forEach(n=>s[n]+=w);});return s;
+}
+function sa2(d,p){
+  const co=Array.from({length:p+1},()=>new Array(p+1).fill(0)),N=d.length;
+  d.forEach((r,i)=>{const w=Math.exp(-i*2/N);for(let a=0;a<r.n.length;a++)for(let b=a+1;b<r.n.length;b++){co[r.n[a]][r.n[b]]+=w;co[r.n[b]][r.n[a]]+=w;}});
+  const fr=new Array(p+1).fill(0);
+  d.slice(0,Math.max(5,Math.floor(N*.2))).forEach(r=>r.n.forEach(n=>fr[n]++));
+  const hot=Array.from({length:p},(_,i)=>i+1).sort((a,b)=>fr[b]-fr[a]).slice(0,6);
+  const s=new Array(p+1).fill(0);
+  for(let n=1;n<=p;n++)hot.forEach(h=>s[n]+=co[n][h]);return s;
+}
+function sa3(d,p){
+  const s=new Array(p+1).fill(0),ls=new Array(p+1).fill(-1),gaps=Array.from({length:p+1},()=>[]),li=new Array(p+1).fill(-1);
+  d.forEach((r,i)=>r.n.forEach(n=>{if(li[n]!==-1)gaps[n].push(i-li[n]);li[n]=i;if(ls[n]===-1)ls[n]=i;}));
+  for(let n=1;n<=p;n++){const g=gaps[n],ag=g.length>0?g.reduce((a,b)=>a+b,0)/g.length:d.length;s[n]=Math.min((ls[n]===-1?d.length:ls[n])/Math.max(ag,1),4);}
+  return s;
+}
+function sa4(d,p){
+  const N=d.length,w1=Math.max(5,Math.floor(N*.15)),w2=Math.max(10,Math.floor(N*.3));
+  const f1=new Array(p+1).fill(0),f2=new Array(p+1).fill(0),fl=new Array(p+1).fill(0);
+  d.slice(0,w1).forEach(r=>r.n.forEach(n=>f1[n]++));
+  d.slice(0,w2).forEach(r=>r.n.forEach(n=>f2[n]++));
+  d.forEach(r=>r.n.forEach(n=>fl[n]++));
+  const s=new Array(p+1).fill(0);
+  for(let n=1;n<=p;n++)s[n]=(f1[n]/w1-fl[n]/N)*.6+(f2[n]/w2-fl[n]/N)*.4;return s;
+}
+function sa5(d,p,k){
+  const pp=Array.from({length:p+1},()=>new Array(k).fill(0));
+  d.forEach(r=>{const sr=[...r.n].sort((a,b)=>a-b);sr.forEach((n,i)=>{if(i<k)pp[n][i]++;});});
+  const s=new Array(p+1).fill(0);
+  for(let n=1;n<=p;n++)s[n]=Math.max(...pp[n])/d.length*5;return s;
+}
+function sa6(d,p){
+  const cc=new Array(p+1).fill(0),ap=new Array(p+1).fill(0);
+  for(let i=0;i<d.length-1;i++){const cur=new Set(d[i].n);d[i+1].n.forEach(n=>{ap[n]++;if(cur.has(n))cc[n]++;});}
+  const s=new Array(p+1).fill(0),ls=new Array(p+1).fill(-1);
+  d.forEach((r,i)=>r.n.forEach(n=>{if(ls[n]===-1)ls[n]=i;}));
+  for(let n=1;n<=p;n++){s[n]=ap[n]>0?cc[n]/ap[n]:0;if(ls[n]===0)s[n]*=1.7;else if(ls[n]<=2)s[n]*=1.35;}return s;
+}
+function sa7(d,p){
+  const s=new Array(p+1).fill(0),apps=Array.from({length:p+1},()=>[]);
+  d.forEach((r,i)=>r.n.forEach(n=>apps[n].push(i)));
+  for(let n=1;n<=p;n++){const a=apps[n];if(a.length<2){s[n]=0;continue;}
+    const cyc=[];for(let i=0;i<a.length-1;i++)cyc.push(a[i+1]-a[i]);
+    const avg=cyc.reduce((a,b)=>a+b,0)/cyc.length;
+    s[n]=Math.max(0,1-Math.abs(a[0]-avg)/Math.max(avg,1));}
+  return s;
+}
+function nrm(sc,p){
+  const v=sc.slice(1,p+1),mx=Math.max(...v),mn=Math.min(...v),r=mx-mn||1;
+  const o=new Array(p+1).fill(0);for(let n=1;n<=p;n++)o[n]=(sc[n]-mn)/r;return o;
+}
+function ens(ns,p){
+  const W={a1:.22,a2:.18,a3:.13,a4:.18,a5:.09,a6:.12,a7:.08};
+  const s=new Array(p+1).fill(0);
+  ['a1','a2','a3','a4','a5','a6','a7'].forEach((id,i)=>{if(!EA.has(id))return;for(let n=1;n<=p;n++)s[n]+=ns[i][n]*(W[id]||0);});
+  return s;
+}
+function topN(sc,n,p,ex=new Set()){
+  return Array.from({length:p},(_,i)=>i+1).filter(x=>!ex.has(x)).sort((a,b)=>sc[b]-sc[a]).slice(0,n);
+}
+function getMeta(d,p){
+  const N=d.length,w=Math.max(8,Math.floor(N*.25));
+  const fr=new Array(p+1).fill(0),fs=new Array(p+1).fill(0),ls=new Array(p+1).fill(-1);
+  d.forEach((r,i)=>r.n.forEach(n=>{fr[n]++;if(i<w)fs[n]++;if(ls[n]===-1)ls[n]=i;}));
+  const trend=new Array(p+1).fill(0);
+  for(let n=1;n<=p;n++){const r=fs[n]/w,rl=fr[n]/N;trend[n]=r>rl*1.3?1:r<rl*.7?-1:0;}
+  return{fr,ls,trend};
+}
+function gConf(balls,ns,p){
+  if(!balls.length)return.6;
+  let t=0;balls.forEach(n=>{let s=0;ns.forEach(x=>s+=x[n]);t+=s/ns.length;});
+  return Math.min(.97,Math.max(.52,t/balls.length));
+}
+
+// ── GROUP GENERATION ──
+function genBallGroups(data,g,nG){
+  const p=g.pool1,k=g.pick1;
+  const raw=[sa1(data,p),sa2(data,p),sa3(data,p),sa4(data,p),sa5(data,p,k),sa6(data,p),sa7(data,p)];
+  const ns=raw.map(s=>nrm(s,p));
+  const sE=ens(ns,p);
+  const meta=getMeta(data,p);
+  const last=new Set(data[0]?.n||[]);
+
+  const strats=[
+    {lb:'AI七法融合',dc:'七演算法集成最優解',al:'ens',fn:()=>topN(sE,k,p)},
+    {lb:'近期熱號追蹤',dc:'指數加權頻率，近期越重',al:'a1',fn:()=>topN(ns[0],k,p)},
+    {lb:'動能爆發',dc:'近期加速最強趨勢',al:'a4',fn:()=>topN(ns[3],k,p)},
+    {lb:'遺漏補位',dc:'高頻遺漏號碼等待回歸',al:'a3',fn:()=>topN(ns[2],k,p)},
+    {lb:'共現搭配',dc:'最常同期出現的組合',al:'a2',fn:()=>topN(ns[1],k,p)},
+    {lb:'連莊延續',dc:'連莊機率高＋上期延續',al:'a6',fn:()=>{const s=[...ns[5]];last.forEach(n=>{s[n]*=1.8;});return topN(s,k,p);}},
+    {lb:'週期峰值',dc:'個別號碼週期理論補位',al:'a7',fn:()=>{const s=new Array(p+1).fill(0);for(let n=1;n<=p;n++)s[n]=ns[6][n]*.6+ns[2][n]*.4;return topN(s,k,p);}},
+    {lb:'三區均衡',dc:'低中高區段均衡選號',al:'ens',fn:()=>{
+      const t=Math.ceil(p/3),a=Math.floor(k/3),b=Math.floor(k/3),c=k-a-b;
+      const z1=topN(sE,a+2,p).filter(n=>n<=t).slice(0,a);
+      const z2=topN(sE,a+4,p).filter(n=>n>t&&n<=t*2).slice(0,b);
+      const z3=topN(sE,a+4,p).filter(n=>n>t*2).slice(0,c);
+      let balls=[...z1,...z2,...z3];
+      if(balls.length<k){const ex=new Set(balls);topN(sE,k,p,ex).forEach(n=>{if(balls.length<k)balls.push(n);});}
+      return balls.slice(0,k);}},
+    {lb:'頻率＋動能',dc:'頻率與動能雙維篩選',al:'mix',fn:()=>{const s=new Array(p+1).fill(0);for(let n=1;n<=p;n++)s[n]=ns[0][n]*.55+ns[3][n]*.45;return topN(s,k,p);}},
+    {lb:'遺漏＋週期',dc:'遺漏補位加上週期峰值',al:'mix',fn:()=>{const s=new Array(p+1).fill(0);for(let n=1;n<=p;n++)s[n]=ns[2][n]*.5+ns[6][n]*.5;return topN(s,k,p);}},
+    {lb:'共現＋動能',dc:'共現搭配結合近期動能',al:'mix',fn:()=>{const s=new Array(p+1).fill(0);for(let n=1;n<=p;n++)s[n]=ns[1][n]*.5+ns[3][n]*.5;return topN(s,k,p);}},
+    {lb:'連莊＋頻率',dc:'連莊延續搭配整體頻率',al:'mix',fn:()=>{const s=new Array(p+1).fill(0);for(let n=1;n<=p;n++)s[n]=ns[5][n]*.5+ns[0][n]*.5;return topN(s,k,p);}},
+  ];
+
+  const groups=[];
+  for(let i=0;i<nG;i++){
+    const st=strats[i%strats.length];
+    const balls=[...st.fn()].sort((a,b)=>a-b);
+    const conf=gConf(balls,ns,p);
+    const bm=balls.map(n=>({n,fr:meta.fr[n],tr:meta.trend[n],gap:meta.ls[n]}));
+    let special=null;
+    if(g.hasBonus&&data.length>0){
+      const sf=new Array(g.bonusPool+1).fill(0);
+      data.forEach(r=>{if(r.bonus)sf[r.bonus]++;});
+      const topBonus=Array.from({length:g.bonusPool},(_,j)=>j+1).sort((a,b)=>sf[b]-sf[a]);
+      special=topBonus[i%Math.max(1,topBonus.length)];
+    }
+    groups.push({balls,bm,conf,lb:st.lb,dc:st.dc,al:st.al,special,idx:i});
+  }
+  return{groups,ns,sE,meta};
+}
+
+// ── BACKTEST ──
+function runBT(data,g,nB,nG){
+  const p=g.pool1,k=g.pick1,results=[],aB={};
+  ALGOS.forEach(a=>aB[a.id]=0);aB.ens=0;
+  const max=Math.min(nB,data.length-Math.max(k,8));
+  for(let t=0;t<max;t++){
+    const train=data.slice(t+1);if(train.length<8)continue;
+    const actual=new Set(data[t].n);
+    const raw=[sa1(train,p),sa2(train,p),sa3(train,p),sa4(train,p),sa5(train,p,k),sa6(train,p),sa7(train,p)];
+    const ns=raw.map(s=>nrm(s,p));const sE=ens(ns,p);
+    const ah={};
+    ['a1','a2','a3','a4','a5','a6','a7'].forEach((id,i)=>{ah[id]=topN(ns[i],k,p).filter(n=>actual.has(n)).length;});
+    ah.ens=topN(sE,k,p).filter(n=>actual.has(n)).length;
+    const{groups}=genBallGroups(train,g,Math.min(nG,8));
+    const best=Math.max(...groups.map(gr=>gr.balls.filter(b=>actual.has(b)).length));
+    Object.entries(ah).forEach(([id,v])=>{if(v>=best)aB[id]=(aB[id]||0)+1;});
+    results.push({date:data[t].d,actual:data[t].n,best,ah,period:data[t].period||''});
+  }
+  return{results,aB};
+}
+
+// ── DIGIT ANALYSIS ──
+function analyzePos(data,digits){
+  const pos=Array.from({length:digits},()=>new Array(10).fill(0));
+  data.forEach(d=>String(d.n).padStart(digits,'0').split('').forEach((ch,i)=>pos[i][parseInt(ch)]++));
+  return pos;
+}
+function btDigit(data,digits,nB){
+  const results=[],max=Math.min(nB,data.length-5);
+  for(let t=0;t<max;t++){
+    const train=data.slice(t+1);if(train.length<5)continue;
+    const actual=String(data[t].n).padStart(digits,'0');
+    const pos=analyzePos(train,digits);let m=0;
+    actual.split('').forEach((ch,pp)=>{if(pos[pp].indexOf(Math.max(...pos[pp]))===parseInt(ch))m++;});
+    results.push({date:data[t].d,actual,matches:m});
+  }
+  return results;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER UTILS
+// ══════════════════════════════════════════════════════
+function heatCls(n,fr,mxF){const r=fr[n]/mxF;return r>=.88?'t1':r>=.72?'t2':r>=.55?'t3':r>=.38?'t4':r>=.22?'t5':'t6';}
+function mkb(n,cls,sz='bsm'){return`<div class="ball ${cls} ${sz}">${String(n).padStart(2,'0')}</div>`;}
+function tIcon(t){return t===1?'<span class="trend-u">↑</span>':t===-1?'<span class="trend-d">↓</span>':'<span class="trend-s">→</span>';}
+function aN(a){return{a1:'A1',a2:'A2',a3:'A3',a4:'A4',a5:'A5',a6:'A6',a7:'A7',ens:'集成',mix:'混合'}[a]||a;}
+function aC(a){return{a1:'var(--r)',a2:'var(--o)',a3:'var(--y)',a4:'var(--g)',a5:'var(--b)',a6:'var(--p)',a7:'var(--c)',ens:'var(--g)',mix:'var(--tx2)'}[a]||'var(--tx3)';}
+function cpyNum(txt,btn){
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.classList.add('ok');btn.textContent='✓';
+    toast(`已複製：${txt}`);
+    setTimeout(()=>{btn.classList.remove('ok');btn.textContent='📋';},1800);
+  }).catch(()=>toast('複製失敗'));
+}
+
+// ── RENDER BALL PREDICT ──
+function renderPred(groups,meta,g){
+  const p=g.pool1,mxF=Math.max(...meta.fr.slice(1),1);
+  let h=`<div class="card">
+    <div class="card-title">🎯 ${g.name} — ${groups.length} 組 AI 預測</div>
+    <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:.6rem">`;
+  ALGOS.forEach(a=>{if(EA.has(a.id))h+=`<div class="chip" style="background:${a.c}18;color:${a.c}">✓ ${a.n}</div>`;});
+  h+=`</div><div class="pgrid">`;
+  groups.forEach((gr,i)=>{
+    const sorted=[...gr.balls].sort((a,b)=>a-b);
+    const balls=sorted.map(n=>mkb(n,heatCls(n,meta.fr,mxF),'bmd')).join('');
+    const sp=gr.special?`<div style="display:flex;align-items:center;gap:4px;margin:.25rem 0;font-size:9px;color:var(--p)">⭐<div class="ball t-sp bsm">${gr.special}</div></div>`:'';
+    const cp=Math.round(gr.conf*100);
+    const ac=aC(gr.al);
+    const txtBalls=sorted.map(n=>String(n).padStart(2,'0')).join(' ')+(gr.special?` [${gr.special}]`:'');
+    h+=`<div class="pc">
+      <div class="pstripe" style="background:${STRIPES[i%STRIPES.length]}"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem">
+        <div class="pbadge" style="background:${ac}18;color:${ac}">第${i+1}組 ${aN(gr.al)}</div>
+        <button class="cpybtn" onclick="cpyNum('${txtBalls}',this)" title="複製">📋</button>
+      </div>
+      <div class="pname">${gr.lb}</div>
+      <div class="pballs">${balls}${sp}</div>
+      <div style="font-size:9px;color:var(--tx3);display:flex;gap:.35rem;flex-wrap:wrap;margin:.2rem 0">
+        ${gr.bm.map(bm=>`<span>${String(bm.n).padStart(2,'0')}${tIcon(bm.tr)}</span>`).join('')}
+      </div>
+      <div class="pnote">${gr.dc}</div>
+      <div class="pcbar"><div class="pcfill" style="width:${cp}%;background:${STRIPES[i%STRIPES.length]}"></div></div>
+      <div class="pcscore"><span>信心 ${cp}%</span><span>${gr.bm.filter(x=>x.tr===1).length>2?'↑上升趨勢':'→穩定'}</span></div>
+    </div>`;
+  });
+  h+=`</div></div>`;
+  document.getElementById('pred').innerHTML=h;
+}
+
+// ── RENDER BALL BACKTEST ──
+function renderBack(btRes,nG,g){
+  const{results:res,aB}=btRes;
+  if(!res.length){document.getElementById('back').innerHTML=`<div class="infobar">資料不足以回測（需至少 ${Math.max(g.pick1,8)+5} 期以上）</div>`;return;}
+  const tot=res.length;
+  const h5=res.filter(r=>r.best>=5).length,h4=res.filter(r=>r.best>=4).length;
+  const h3=res.filter(r=>r.best>=3).length,h2=res.filter(r=>r.best>=2).length;
+  const avg=(res.reduce((a,r)=>a+r.best,0)/tot).toFixed(2);
+  const maxHit=Math.max(...res.map(r=>r.best));
+  let h=`<div class="card">
+    <div class="card-title">📊 Walk-Forward 回測（${tot}期 × ${nG}組取最佳）</div>
+    <div class="btkpis">
+      <div class="bkpi grn"><div class="bkn">${h3}</div><div class="bkl">≥3球命中</div></div>
+      <div class="bkpi blu"><div class="bkn">${h2}</div><div class="bkl">≥2球命中</div></div>
+      <div class="bkpi ylw"><div class="bkn">${(h3/tot*100).toFixed(1)}%</div><div class="bkl">≥3球率</div></div>
+      <div class="bkpi"><div class="bkn">${maxHit}</div><div class="bkl">最高命中</div></div>
+      <div class="bkpi"><div class="bkn">${avg}</div><div class="bkl">平均最佳</div></div>
+    </div>
+    <div class="infobar" style="margin-bottom:.6rem">每期用「此期前所有歷史」預測，${nG}組取最高命中數。Walk-Forward = 嚴格時序回測。</div>
+    <div class="card-title" style="margin:.5rem 0 .4rem">演算法貢獻度</div>`;
+  const sortedAlgos=[...Object.entries(aB)].sort((a,b)=>b[1]-a[1]);
+  const maxB=Math.max(...Object.values(aB),1);
+  sortedAlgos.forEach(([id,v])=>{
+    const pct=Math.round(v/tot*100),n=id==='ens'?'集成':ALGOS.find(a=>a.id===id)?.n||id;
+    const col=aC(id);
+    h+=`<div class="alg-bar"><div style="width:62px;color:${col};font-size:10px;font-weight:700">${n}</div>
+      <div style="flex:1;height:7px;background:var(--bd);border-radius:4px;overflow:hidden">
+        <div class="alg-fill" style="width:${Math.round(v/maxB*100)}%;background:${col}55"></div>
+      </div>
+      <div style="width:35px;text-align:right;font-size:10px;font-weight:700;color:${col}">${pct}%</div>
+    </div>`;
+  });
+  h+=`<div class="divr"></div>
+    <div style="max-height:340px;overflow-y:auto;border:1px solid var(--bd);border-radius:var(--rad);background:var(--bg3)">`;
+  res.forEach(r=>{
+    const cls=r.best>=5?'bh5':r.best>=4?'bh4':r.best>=3?'bh3':r.best>=2?'bh2':'bh0';
+    const ab=r.actual.map(n=>mkb(n,'t4','bxs')).join('');
+    h+=`<div class="brow">
+      <div class="ddate">${r.date}</div>
+      <div class="bhit ${cls}">${r.best}</div>
+      <div style="display:flex;gap:2px;flex:1">${ab}</div>
+      ${r.period?`<div style="font-size:9px;color:var(--tx3);flex-shrink:0">${r.period.slice(-5)}</div>`:''}
+    </div>`;
+  });
+  h+=`</div></div>`;
+  document.getElementById('back').innerHTML=h;
+}
+
+// ── RENDER FREQ ──
+function renderFreq(data,g,meta){
+  const p=g.pool1,mxF=Math.max(...meta.fr.slice(1),1);
+  const sorted=Array.from({length:p},(_,i)=>i+1).sort((a,b)=>meta.fr[b]-meta.fr[a]);
+  const HC=['#7f1d1d','#78350f','#3d5016','#0c3366','#312e81'];
+  const getC=r=>r>=.88?HC[0]:r>=.72?HC[1]:r>=.55?HC[2]:r>=.38?HC[3]:HC[4];
+  const half=Math.ceil(p/2);
+  let h=`<div class="card"><div class="card-title">📈 頻率統計（${data.length}期）</div>
+    <div class="kpi-row g3" style="margin-bottom:.65rem">
+      <div class="kpi red"><div class="kv" style="font-size:13px">${sorted.slice(0,3).map(n=>String(n).padStart(2,'0')).join('·')}</div><div class="kl">最熱前3</div></div>
+      <div class="kpi"><div class="kv" style="font-size:13px;color:var(--y)">${sorted.slice(3,6).map(n=>String(n).padStart(2,'0')).join('·')}</div><div class="kl">4~6名</div></div>
+      <div class="kpi"><div class="kv" style="font-size:13px;color:var(--tx3)">${sorted.slice(-3).map(n=>String(n).padStart(2,'0')).join('·')}</div><div class="kl">最冷後3</div></div>
+    </div>
+    <div class="fgrid">`;
+  [sorted.slice(0,half),sorted.slice(half)].forEach(arr=>{
+    h+=`<div>`;
+    arr.forEach(n=>{
+      const f=meta.fr[n],pct=Math.round(f/mxF*100),gap=meta.ls[n]===-1?data.length:meta.ls[n];
+      h+=`<div class="frow">
+        <div class="fn">${String(n).padStart(2,'0')}</div>
+        <div class="ftrack"><div class="ffill" style="width:${pct}%;background:${getC(f/mxF)}55;border-right:2px solid ${getC(f/mxF)}"></div></div>
+        <div class="fcnt"><span style="font-weight:700;color:var(--tx);font-size:10px">${f}</span>
+          <span class="tag ${gap<=2?'tg-hot':gap<=5?'tg-warm':gap<=10?'tg-ok':'tg-cold'}" style="font-size:8px">${gap}前</span>
+          ${tIcon(meta.trend[n])}
+        </div></div>`;
+    });h+=`</div>`;
+  });h+=`</div></div>`;
+  document.getElementById('freq').innerHTML=h;
+}
+
+// ── RENDER DRAW LIST ──
+function renderDraw(data,g,meta){
+  const p=g.pool1,mxF=Math.max(...(g.type==='ball'?meta.fr.slice(1):[1]),1);
+  let h=`<div class="card">
+    <div class="card-title">📋 開獎列表（${data.length}期）${newlyAdded[g.id]>0?`<span class="tag tg-ok" style="margin-left:.4rem">${newlyAdded[g.id]}期新增</span>`:''}</div>
+    <div class="dscroll">`;
+  data.forEach((d,i)=>{
+    const prev=i<data.length-1?new Set(d.n instanceof Array?data[i+1].n:[]):new Set();
+    const carry=d.n instanceof Array?d.n.filter(n=>prev.has(n)).length:0;
+    let balls='';
+    if(g.type==='ball'){
+      balls=d.n.map(n=>mkb(n,heatCls(n,meta.fr,mxF),'bxs')).join('');
+      if(d.bonus)balls+=`<div class="ball t-sp" style="width:20px;height:20px;font-size:9px;margin-left:3px">${d.bonus}</div>`;
+    } else {
+      const s=String(d.n).padStart(g.digits,'0');
+      balls=s.split('').map(ch=>`<div class="ball bxs" style="background:var(--sf3);color:var(--tx2)">${ch}</div>`).join('');
+    }
+    h+=`<div class="drow${d.isNew?' '+'isnew':''}">
+      <div class="ddate">${d.d}</div>
+      ${d.period?`<div class="dno">${String(d.period).slice(-5)}</div>`:''}
+      <div class="dballs">${balls}</div>
+      ${carry>0?`<span class="tag tg-warm" style="font-size:8px;flex-shrink:0">延${carry}</span>`:''}
+    </div>`;
+  });h+=`</div></div>`;
+  document.getElementById('draw').innerHTML=h;
+}
+
+// ── RENDER HEATMAP ──
+function renderHeat(data,g,meta){
+  const p=g.pool1,mxF=Math.max(...meta.fr.slice(1),1);
+  const sorted=Array.from({length:p},(_,i)=>i+1).sort((a,b)=>meta.fr[b]-meta.fr[a]);
+  const rank=new Map(sorted.map((n,i)=>[n,i+1]));
+  const HC=[['#7f1d1d','#fca5a5'],['#78350f','#fde68a'],['#3d5016','#bef264'],['#0c3366','#93c5fd'],['#312e81','#c4b5fd'],['#1a2a1a','var(--tx3)']];
+  const getHC=r=>r>=.88?HC[0]:r>=.72?HC[1]:r>=.55?HC[2]:r>=.38?HC[3]:r>=.22?HC[4]:HC[5];
+  let h=`<div class="card"><div class="card-title">🔥 號碼熱力圖（${data.length}期）</div>
+    <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem;font-size:10px;color:var(--tx3)">`;
+  [['#7f1d1d','超熱'],['#78350f','極熱'],['#3d5016','溫熱'],['#0c3366','普通'],['#312e81','偏冷'],['#1a2a1a','極冷']].forEach(([c,l])=>{
+    h+=`<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:50%;background:${c};display:inline-block"></span>${l}</span>`;
+  });
+  h+=`</div><div class="hmap">`;
+  for(let n=1;n<=p;n++){
+    const f=meta.fr[n],r=f/mxF,[bg,col]=getHC(r);
+    h+=`<div class="hcell" style="background:${bg}40;border-color:${bg}" title="${String(n).padStart(2,'0')}號 ${f}次 #${rank.get(n)} ${meta.trend[n]===1?'↑':meta.trend[n]===-1?'↓':'→'}">
+      <div class="hn" style="color:${col}">${String(n).padStart(2,'0')}</div>
+      <div class="hc" style="color:${col}80">${f}</div>
+    </div>`;
+  }
+  h+=`</div>
+    <div class="divr"></div>
+    <div style="font-size:10px;color:var(--tx2);padding:.1rem .3rem">
+      🏆 TOP5：${sorted.slice(0,5).map(n=>`<strong style="color:var(--y)">${String(n).padStart(2,'0')}</strong>(${meta.fr[n]})`).join('·')}
+    </div>
+  </div>`;
+  document.getElementById('heat').innerHTML=h;
+}
+
+// ── RENDER DIGIT ──
+function renderDigit(data,g){
+  const digits=g.digits,pos=analyzePos(data,digits);
+  const nG=parseInt(document.getElementById('gS').value);
+  const DC=['#7f1d1d','#78350f','#3d5016','#0c3366','#312e81','#374151','#7c2d12','#831843','#134e4a','#1a2e1a'];
+  // Predictions
+  const preds=[];
+  for(let i=0;i<nG;i++){
+    let num='';
+    pos.forEach((pF,pp)=>{
+      const rnks=[...Array.from({length:10},(_,d)=>d)].sort((a,b)=>pF[b]-pF[a]);
+      num+=rnks[i%Math.max(3,Math.min(i+1,rnks.length))];
+    });
+    preds.push(num);
+  }
+  let ph=`<div class="card"><div class="card-title">🎯 ${g.name} — ${nG}組預測</div>
+    <div class="dig-pred">`;
+  preds.forEach((num,i)=>{
+    const digs=num.split('').map((d,pp)=>`<div class="ball bsm" style="background:${DC[parseInt(d)]}40;color:${DC[parseInt(d)]}cc;border:1px solid ${DC[parseInt(d)]}">${d}</div>`).join('');
+    ph+=`<div class="dig-pc">
+      <div class="pstripe" style="background:${STRIPES[i%STRIPES.length]};margin:-.65rem -.65rem .5rem"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
+        <span style="font-size:10px;font-weight:700;color:var(--tx3)">第 ${i+1} 組</span>
+        <button class="cpybtn" onclick="(()=>{navigator.clipboard.writeText('${num}');toast('已複製：${num}')})()">📋</button>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:.3rem">${digs}</div>
+      <div class="dig-num">${num}</div>
+    </div>`;
+  });
+  ph+=`</div></div>`;
+  document.getElementById('pred').innerHTML=ph;
+  // Freq per position
+  let fh=`<div class="card"><div class="card-title">📈 各位置數字頻率（${data.length}期）</div>
+    <div class="dpos-wrap" style="grid-template-columns:${digits===3?'1fr 1fr 1fr':'1fr 1fr'}">`;
+  pos.forEach((pF,pp)=>{
+    const mF=Math.max(...pF)||1;
+    const bars=pF.map((f,d)=>`<div class="dbw">
+      <div class="dbfill" style="height:${Math.max(f/mF*46,2)}px;background:${DC[d]}60;border-top:2px solid ${DC[d]}"></div>
+      <div class="dbn" style="color:${DC[d]}cc">${d}</div></div>`).join('');
+    fh+=`<div class="dpos"><div class="dpt">第${pp+1}位 最熱：<strong>${pF.indexOf(Math.max(...pF))}</strong></div>
+      <div class="dbars">${bars}</div></div>`;
+  });fh+=`</div></div>`;
+  document.getElementById('freq').innerHTML=fh;
+  document.getElementById('heat').innerHTML=fh;
+  // BT
+  const btR=btDigit(data,digits,parseInt(document.getElementById('bS').value));
+  const tot=btR.length,ex=btR.filter(r=>r.matches===digits).length;
+  let bh=`<div class="card"><div class="card-title">📊 位置命中回測（${tot}期）</div>
+    <div class="btkpis">
+      <div class="bkpi grn"><div class="bkn">${ex}</div><div class="bkl">完全命中</div></div>
+      <div class="bkpi blu"><div class="bkn">${btR.filter(r=>r.matches>=digits-1).length}</div><div class="bkl">≥${digits-1}位</div></div>
+      <div class="bkpi"><div class="bkn">${btR.filter(r=>r.matches>=digits-2).length}</div><div class="bkl">≥${Math.max(1,digits-2)}位</div></div>
+      <div class="bkpi"><div class="bkn">${(ex/tot*100).toFixed(1)}%</div><div class="bkl">完全命中率</div></div>
+      <div class="bkpi"><div class="bkn">${(btR.reduce((a,r)=>a+r.matches,0)/tot).toFixed(1)}/${digits}</div><div class="bkl">平均命中</div></div>
+    </div>
+    <div style="max-height:320px;overflow-y:auto;border:1px solid var(--bd);border-radius:var(--rad);background:var(--bg3)">`;
+  btR.forEach(r=>{
+    const cls=r.matches===digits?'bh3':r.matches>=digits-1?'bh2':r.matches>=1?'bh5':'bh0';
+    const dbs=r.actual.split('').map(d=>`<div class="ball bxs t4">${d}</div>`).join('');
+    bh+=`<div class="brow"><div class="ddate">${r.date}</div>
+      <div class="bhit ${cls}">${r.matches}</div>
+      <div style="display:flex;gap:2px;flex:1">${dbs}</div>
+      <div style="font-size:11px;font-weight:800;color:var(--tx2)">${r.actual}</div>
+    </div>`;
+  });bh+=`</div></div>`;
+  document.getElementById('back').innerHTML=bh;
+  // Draw list
+  let dh=`<div class="card"><div class="card-title">📋 開獎列表（${data.length}期）</div><div class="dscroll">`;
+  data.forEach(d=>{
+    const s=String(d.n).padStart(digits,'0');
+    const dbs=s.split('').map(ch=>`<div class="ball bxs" style="background:${DC[parseInt(ch)]}40;color:${DC[parseInt(ch)]}cc">${ch}</div>`).join('');
+    dh+=`<div class="drow${d.isNew?' isnew':''}"><div class="ddate">${d.d}</div>
+      <div class="dballs">${dbs}</div>
+      <div style="font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--tx);margin-left:.5rem">${s}</div>
+    </div>`;
+  });dh+=`</div></div>`;
+  document.getElementById('draw').innerHTML=dh;
+}
+
+// ══════════════════════════════════════════════════════
+// MAIN ANALYSIS RUNNER
+// ══════════════════════════════════════════════════════
+function runAnalysis(){
+  const g=GAMES[CG];
+  if(DB[CG].length<5){renderEmpty(CG);return;}
+  const nP=Math.min(parseInt(document.getElementById('pS').value),DB[CG].length);
+  const nG=parseInt(document.getElementById('gS').value);
+  const nB=parseInt(document.getElementById('bS').value);
+  const data=DB[CG].slice(0,nP);
+  const runBtn=document.getElementById('runBtn');
+  runBtn.innerHTML='<div class="spin"></div>';
+
+  setTimeout(()=>{
+    if(g.type==='ball'){
+      const{groups,ns,sE,meta}=genBallGroups(data,g,nG);
+      const btRes=runBT(data,g,nB,nG);
+      renderPred(groups,meta,g);
+      renderBack(btRes,nG,g);
+      renderFreq(data,g,meta);
+      renderDraw(data,g,meta);
+      renderHeat(data,g,meta);
+    } else {
+      renderDigit(data,g);
+    }
+    runBtn.innerHTML='⚡ 分析';
+    updKPIs();
+    const sl=document.getElementById('pS');
+    sl.max=Math.min(DB[CG].length,100);
+    setStatus('ok',`${g.name} 分析完成（${data.length}期）`);
+  },50);
+}
+
+function swT(id,el){
+  document.querySelectorAll('.cpanel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
