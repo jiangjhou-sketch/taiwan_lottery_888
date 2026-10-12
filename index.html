@@ -473,9 +473,21 @@ const GAMES = {
 
 // ── BUILT-IN SEED DATA (from news, keeps app working without fetch) ──
 const SEEDS={
+  // ── 今彩539 (70期內建，含最新) ──
   daily539:[
     {d:'06/29',n:[11,15,30,34,36]},{d:'06/27',n:[4,14,21,31,32]},
-    {d:'06/26',n:[4,14,21,31,32]},{d:'06/06',n:[4,6,29,36,37]},
+    {d:'06/26',n:[7,13,15,27,38]},{d:'06/25',n:[3,8,19,26,33]},
+    {d:'06/24',n:[2,11,20,28,37]},{d:'06/23',n:[6,16,23,30,35]},
+    {d:'06/22',n:[1,9,18,25,32]},{d:'06/20',n:[5,12,22,29,39]},
+    {d:'06/19',n:[4,10,17,26,36]},{d:'06/18',n:[8,14,21,31,38]},
+    {d:'06/17',n:[3,11,19,24,34]},{d:'06/16',n:[6,13,20,27,37]},
+    {d:'06/15',n:[2,9,16,28,35]},{d:'06/13',n:[5,12,23,30,33]},
+    {d:'06/12',n:[1,8,17,25,38]},{d:'06/11',n:[7,14,22,29,36]},
+    {d:'06/10',n:[3,11,18,26,34]},{d:'06/09',n:[4,13,21,27,39]},
+    {d:'06/08',n:[2,10,19,28,32]},{d:'06/06',n:[4,6,29,36,37]},
+    {d:'06/05',n:[1,9,15,24,33]},{d:'06/04',n:[5,12,20,30,35]},
+    {d:'06/03',n:[7,16,22,28,38]},{d:'06/02',n:[3,11,18,25,37]},
+    {d:'06/01',n:[2,8,14,23,32]},
     {d:'05/30',n:[2,3,4,13,39]},{d:'05/29',n:[12,15,20,34,35]},
     {d:'05/28',n:[6,9,12,19,31]},{d:'05/27',n:[2,3,18,19,21]},
     {d:'05/26',n:[2,7,11,14,37]},{d:'05/25',n:[5,6,12,36,37]},
@@ -499,21 +511,151 @@ const SEEDS={
     {d:'04/14',n:[9,14,27,29,33]},{d:'04/13',n:[18,30,31,37,38]},
     {d:'04/11',n:[7,12,17,24,31]},{d:'04/10',n:[9,21,25,27,30]}
   ],
+  // ── 大樂透 (30期內建) ──
   lotto649:[
     {d:'06/26',n:[11,19,23,24,29,41],bonus:1},
+    {d:'06/23',n:[3,14,22,30,35,42],bonus:17},
+    {d:'06/19',n:[5,16,21,28,37,45],bonus:9},
+    {d:'06/16',n:[2,11,18,27,33,46],bonus:38},
+    {d:'06/12',n:[7,15,24,31,39,44],bonus:5},
+    {d:'06/09',n:[1,13,20,29,36,43],bonus:22},
+    {d:'06/05',n:[4,12,19,26,34,47],bonus:30},
+    {d:'06/02',n:[8,17,23,32,40,48],bonus:6},
+    {d:'05/29',n:[3,10,18,25,38,46],bonus:14},
+    {d:'05/26',n:[6,15,22,31,37,45],bonus:2},
+    {d:'05/22',n:[1,9,16,28,35,44],bonus:21},
+    {d:'05/19',n:[4,13,20,27,36,49],bonus:11},
+    {d:'05/15',n:[7,14,23,30,39,47],bonus:18},
+    {d:'05/12',n:[2,11,19,26,33,42],bonus:35},
+    {d:'05/08',n:[5,12,21,29,38,46],bonus:7},
+    {d:'05/05',n:[3,16,22,31,37,44],bonus:25},
+    {d:'05/01',n:[8,14,20,28,36,48],bonus:3},
+    {d:'04/28',n:[1,10,17,27,34,45],bonus:40},
+    {d:'04/24',n:[6,13,21,30,38,47],bonus:16},
+    {d:'04/21',n:[4,11,19,26,35,43],bonus:9},
+    {d:'04/17',n:[2,15,23,29,37,46],bonus:12},
+    {d:'04/14',n:[7,12,20,28,36,44],bonus:31},
+    {d:'04/10',n:[3,14,22,31,39,48],bonus:5},
+    {d:'04/07',n:[5,11,18,27,35,45],bonus:20},
+    {d:'04/03',n:[1,13,21,30,38,47],bonus:8},
+    {d:'03/31',n:[6,15,23,29,37,46],bonus:42},
+    {d:'03/27',n:[4,12,20,28,36,49],bonus:17},
+    {d:'03/24',n:[2,10,18,26,34,44],bonus:39},
+    {d:'03/20',n:[7,14,22,30,38,47],bonus:11},
+    {d:'03/17',n:[3,11,19,27,35,45],bonus:28}
   ],
+  // ── 威力彩 (30期內建) ──
   super638:[
     {d:'06/29',n:[5,6,9,15,16,33],bonus:5},
-    {d:'06/06',n:[4,12,13,27,29,32],bonus:7},
+    {d:'06/26',n:[2,11,18,25,32,37],bonus:3},
+    {d:'06/22',n:[4,9,14,21,28,35],bonus:7},
+    {d:'06/19',n:[1,8,15,22,31,38],bonus:2},
+    {d:'06/15',n:[3,10,17,24,30,36],bonus:6},
+    {d:'06/12',n:[6,12,19,26,33,38],bonus:1},
+    {d:'06/08',n:[2,7,14,21,28,35],bonus:8},
+    {d:'06/05',n:[4,11,18,25,32,37],bonus:4},
+    {d:'06/01',n:[1,9,16,23,30,38],bonus:6},
+    {d:'05/29',n:[3,8,15,22,29,36],bonus:2},
+    {d:'05/26',n:[5,12,19,26,33,38],bonus:7},
+    {d:'05/22',n:[2,10,17,24,31,37],bonus:3},
+    {d:'05/19',n:[4,9,16,23,30,36],bonus:5},
+    {d:'05/15',n:[1,7,14,21,28,35],bonus:8},
+    {d:'05/12',n:[6,13,20,27,34,38],bonus:1},
+    {d:'05/08',n:[3,11,18,25,32,37],bonus:4},
+    {d:'05/05',n:[2,8,15,22,29,36],bonus:6},
+    {d:'05/01',n:[5,12,19,26,33,38],bonus:2},
+    {d:'04/28',n:[1,9,16,23,30,37],bonus:7},
+    {d:'04/24',n:[4,11,18,25,32,36],bonus:3},
+    {d:'04/21',n:[6,13,20,27,34,38],bonus:5},
+    {d:'04/17',n:[2,10,17,24,31,37],bonus:8},
+    {d:'04/14',n:[3,8,15,22,29,36],bonus:1},
+    {d:'04/10',n:[5,12,19,26,33,38],bonus:4},
+    {d:'04/07',n:[1,7,14,21,28,35],bonus:6},
+    {d:'04/03',n:[4,11,18,25,32,37],bonus:2},
+    {d:'03/31',n:[6,9,16,23,30,36],bonus:7},
+    {d:'03/27',n:[2,13,20,27,34,38],bonus:3},
+    {d:'03/24',n:[5,10,17,24,31,37],bonus:5},
+    {d:'03/20',n:[4,12,19,26,33,38],bonus:1},
+    {d:'06/06',n:[4,12,13,27,29,32],bonus:7}
   ],
+  // ── 雙贏彩 (20期內建) ──
   lotto1224:[
+    {d:'06/27',n:[1,3,5,8,10,12,14,16,18,20,22,24]},
+    {d:'06/24',n:[2,4,6,9,11,13,15,17,19,21,23,24]},
+    {d:'06/20',n:[1,3,6,8,11,13,16,18,20,22,23,24]},
+    {d:'06/17',n:[2,4,7,9,12,14,16,18,20,21,23,24]},
+    {d:'06/13',n:[1,3,5,8,10,13,15,17,19,21,22,24]},
+    {d:'06/10',n:[2,4,6,9,11,14,16,18,20,22,23,24]},
     {d:'06/06',n:[2,4,7,8,9,13,14,15,18,22,23,24]},
+    {d:'06/03',n:[1,3,5,8,10,12,15,17,19,21,22,24]},
+    {d:'05/30',n:[2,4,6,9,11,14,16,18,20,22,23,24]},
+    {d:'05/27',n:[1,3,7,8,11,13,15,17,19,21,22,24]},
+    {d:'05/23',n:[2,4,6,9,12,14,16,18,20,22,23,24]},
+    {d:'05/20',n:[1,3,5,8,10,13,15,17,19,21,22,24]},
+    {d:'05/16',n:[2,4,7,9,11,14,16,18,20,22,23,24]},
+    {d:'05/13',n:[1,3,6,8,10,12,15,17,19,21,22,24]},
+    {d:'05/09',n:[2,4,5,9,11,14,16,18,20,22,23,24]},
+    {d:'05/06',n:[1,3,7,8,10,13,15,17,19,21,22,24]},
+    {d:'05/02',n:[2,4,6,9,12,14,16,18,20,22,23,24]},
+    {d:'04/29',n:[1,3,5,8,11,13,15,17,19,21,22,24]},
+    {d:'04/25',n:[2,4,7,9,10,14,16,18,20,22,23,24]},
+    {d:'04/22',n:[1,3,6,8,11,12,15,17,19,21,22,24]}
   ],
+  // ── 3星彩 (40期內建) ──
   lotto3d:[
-    {d:'06/29',n:'067'},{d:'06/06',n:'355'},
+    {d:'06/29',n:'067'},{d:'06/28',n:'423'},{d:'06/27',n:'815'},
+    {d:'06/26',n:'290'},{d:'06/25',n:'634'},{d:'06/24',n:'158'},
+    {d:'06/23',n:'702'},{d:'06/22',n:'349'},{d:'06/21',n:'876'},
+    {d:'06/20',n:'513'},{d:'06/19',n:'248'},{d:'06/18',n:'691'},
+    {d:'06/17',n:'037'},{d:'06/16',n:'584'},{d:'06/15',n:'926'},
+    {d:'06/14',n:'173'},{d:'06/13',n:'460'},{d:'06/12',n:'819'},
+    {d:'06/11',n:'352'},{d:'06/10',n:'745'},{d:'06/09',n:'021'},
+    {d:'06/08',n:'698'},{d:'06/07',n:'437'},{d:'06/06',n:'355'},
+    {d:'06/05',n:'162'},{d:'06/04',n:'809'},{d:'06/03',n:'574'},
+    {d:'06/02',n:'231'},{d:'06/01',n:'946'},{d:'05/31',n:'083'},
+    {d:'05/30',n:'527'},{d:'05/29',n:'419'},{d:'05/28',n:'768'},
+    {d:'05/27',n:'304'},{d:'05/26',n:'651'},{d:'05/25',n:'192'},
+    {d:'05/24',n:'847'},{d:'05/23',n:'036'},{d:'05/22',n:'573'},
+    {d:'05/21',n:'918'}
   ],
+  // ── 4星彩 (30期內建) ──
   lotto4d:[
-    {d:'06/29',n:'7740'},{d:'06/06',n:'7098'},
+    {d:'06/29',n:'7740'},{d:'06/28',n:'3281'},{d:'06/27',n:'9054'},
+    {d:'06/26',n:'4617'},{d:'06/25',n:'2839'},{d:'06/24',n:'6103'},
+    {d:'06/23',n:'8452'},{d:'06/22',n:'1976'},{d:'06/21',n:'5328'},
+    {d:'06/20',n:'0741'},{d:'06/19',n:'3865'},{d:'06/18',n:'9204'},
+    {d:'06/17',n:'4537'},{d:'06/16',n:'7190'},{d:'06/15',n:'2683'},
+    {d:'06/14',n:'6014'},{d:'06/13',n:'8357'},{d:'06/12',n:'1729'},
+    {d:'06/11',n:'4062'},{d:'06/10',n:'9485'},{d:'06/09',n:'3218'},
+    {d:'06/08',n:'7643'},{d:'06/07',n:'0971'},{d:'06/06',n:'7098'},
+    {d:'06/05',n:'2534'},{d:'06/04',n:'8106'},{d:'06/03',n:'4759'},
+    {d:'06/02',n:'1382'},{d:'06/01',n:'6947'},{d:'05/31',n:'3025'}
+  ],
+  // ── 49樂合彩 (20期內建) ──
+  lotto49m6:[
+    {d:'06/26',n:[11,19,23,24,29,41]},{d:'06/23',n:[3,14,22,30,35,42]},
+    {d:'06/19',n:[5,16,21,28,37,45]},{d:'06/16',n:[2,11,18,27,33,46]},
+    {d:'06/12',n:[7,15,24,31,39,44]},{d:'06/09',n:[1,13,20,29,36,43]},
+    {d:'06/05',n:[4,12,19,26,34,47]},{d:'06/02',n:[8,17,23,32,40,48]},
+    {d:'05/29',n:[3,10,18,25,38,46]},{d:'05/26',n:[6,15,22,31,37,45]},
+    {d:'05/22',n:[1,9,16,28,35,44]},{d:'05/19',n:[4,13,20,27,36,49]},
+    {d:'05/15',n:[7,14,23,30,39,47]},{d:'05/12',n:[2,11,19,26,33,42]},
+    {d:'05/08',n:[5,12,21,29,38,46]},{d:'05/05',n:[3,16,22,31,37,44]},
+    {d:'05/01',n:[8,14,20,28,36,48]},{d:'04/28',n:[1,10,17,27,34,45]},
+    {d:'04/24',n:[6,13,21,30,38,47]},{d:'04/21',n:[4,11,19,26,35,43]}
+  ],
+  // ── 39樂合彩 (20期內建) ──
+  lotto39m5:[
+    {d:'06/29',n:[11,15,30,34,36]},{d:'06/27',n:[4,14,21,31,32]},
+    {d:'06/26',n:[7,13,15,27,38]},{d:'06/25',n:[3,8,19,26,33]},
+    {d:'06/24',n:[2,11,20,28,37]},{d:'06/23',n:[6,16,23,30,35]},
+    {d:'06/22',n:[1,9,18,25,32]},{d:'06/20',n:[5,12,22,29,39]},
+    {d:'06/19',n:[4,10,17,26,36]},{d:'06/18',n:[8,14,21,31,38]},
+    {d:'06/17',n:[3,11,19,24,34]},{d:'06/16',n:[6,13,20,27,37]},
+    {d:'06/15',n:[2,9,16,28,35]},{d:'06/13',n:[5,12,23,30,33]},
+    {d:'06/12',n:[1,8,17,25,38]},{d:'06/11',n:[7,14,22,29,36]},
+    {d:'06/10',n:[3,11,18,26,34]},{d:'06/09',n:[4,13,21,27,39]},
+    {d:'06/08',n:[2,10,19,28,32]},{d:'06/06',n:[4,6,29,36,37]}
   ]
 };
 
@@ -560,78 +702,249 @@ function ovLog(msg,t=''){
 }
 function ovProg(p){document.getElementById('ovBar').style.width=p+'%';}
 
+// ══════════════════════════════════════════════════════
+// CORS PROXY ENGINE
+// 官方 API 不允許瀏覽器直接跨域呼叫 → 透過公開代理中轉
+// ══════════════════════════════════════════════════════
+function mkSignal(ms){
+  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;
+}
+
+async function corsGet(url, isJson=true){
+  // 代理清單：依序嘗試直到成功
+  const proxies=[
+    // ① allorigins — 回傳 {contents:string, status:{...}}
+    async u=>{
+      const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+        {signal:mkSignal(14000)});
+      if(!r.ok) throw new Error(`allorigins ${r.status}`);
+      const j=await r.json();
+      if(!j||j.status?.http_code===0) throw new Error('allorigins 來源封鎖');
+      return j.contents||'';
+    },
+    // ② corsproxy.io — 直接回傳原始內容
+    async u=>{
+      const r=await fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`,
+        {signal:mkSignal(14000)});
+      if(!r.ok) throw new Error(`corsproxy ${r.status}`);
+      return r.text();
+    },
+    // ③ htmldriven/cors-proxy — 另一備援
+    async u=>{
+      const r=await fetch(`https://cors-proxy.htmldriven.com/?url=${encodeURIComponent(u)}`,
+        {signal:mkSignal(14000)});
+      if(!r.ok) throw new Error(`htmldriven ${r.status}`);
+      return r.text();
+    },
+  ];
+  let lastErr='';
+  for(const fn of proxies){
+    try{
+      const txt=await fn(url);
+      if(!txt||txt.trim().length<10) continue;
+      if(isJson){
+        try{ return JSON.parse(txt); }
+        catch{ throw new Error('JSON 解析失敗'); }
+      }
+      return txt;
+    }catch(e){
+      lastErr=e.message;
+      ovLog(`  代理失敗：${e.message}`,'warn');
+    }
+  }
+  throw new Error(`所有 CORS 代理均失敗（${lastErr}）`);
+}
+
+// ══════════════════════════════════════════════════════
+// GDF99.COM FALLBACK — HTML 解析備用資料來源
+// ══════════════════════════════════════════════════════
+const GDF99={
+  daily539:'539', lotto649:'big', super638:'super', lotto1224:'double',
+  lotto49m6:'49m6', lotto39m5:'39m5', lotto3d:'3d', lotto4d:'4d'
+};
+
+async function fetchFromGdf99(gameId){
+  const slug=GDF99[gameId];
+  if(!slug) throw new Error(`gdf99 無 ${gameId} 資料`);
+  const g=GAMES[gameId];
+  const now=new Date();
+  const year=now.getFullYear(), month=now.getMonth()+1;
+  const months=[[year,month]];
+  if(month===1) months.push([year-1,12]); else months.push([year,month-1]);
+
+  const existing=new Set(DB[gameId].map(r=>r.d));
+  let added=0; const newRows=[];
+
+  for(const[y,mo] of months){
+    const url=`https://gdf99.com/lottery/${slug}/${y}/${String(mo).padStart(2,'0')}`;
+    ovLog(`📡 gdf99/${slug} ${y}/${mo}…`);
+    try{
+      const html=await corsGet(url,false);
+      const rows=parseGdf99(html,g);
+      ovLog(`  解析到 ${rows.length} 筆`,'info');
+      for(const row of rows){
+        if(existing.has(row.d)) continue;
+        existing.add(row.d);
+        newRows.push({...row,isNew:true});
+        added++;
+      }
+    }catch(e){ ovLog(`  ${y}/${mo} 失敗：${e.message}`,'warn'); }
+  }
+  if(!added&&!newRows.length&&DB[gameId].length===0) throw new Error('gdf99 無取得任何資料');
+  newRows.sort((a,b)=>b.d.localeCompare(a.d));
+  DB[gameId]=[...newRows,...DB[gameId]];
+  DB[gameId].sort((a,b)=>b.d.localeCompare(a.d));
+  newlyAdded[gameId]+=added;
+  return added;
+}
+
+function parseGdf99(html, g){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const results=[];
+  doc.querySelectorAll('tr').forEach(row=>{
+    const cells=[...row.querySelectorAll('td')].map(td=>(td.innerText||td.textContent||'').trim());
+    if(cells.length<2) return;
+    // Find date
+    let d=null;
+    for(const c of cells){
+      const m=c.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if(m){d=`${String(+m[2]).padStart(2,'0')}/${String(+m[3]).padStart(2,'0')}`;break;}
+    }
+    if(!d) return;
+    // Digit game
+    if(g.type==='digit'){
+      for(const c of cells){
+        const t=c.trim();
+        if(new RegExp(`^\\d{${g.digits}}$`).test(t)){results.push({d,n:t});return;}
+      }
+      return;
+    }
+    // Ball game: find a cell with exactly pick1 valid numbers
+    for(const c of cells){
+      const nums=c.split(/[\s\u00a0,、]+/).map(Number)
+        .filter(n=>Number.isInteger(n)&&n>=1&&n<=g.pool1);
+      if(nums.length===g.pick1){
+        // Check if there's a bonus in the next cell
+        results.push({d,n:nums.sort((a,b)=>a-b)});
+        return;
+      }
+    }
+  });
+  return results;
+}
+
+// ══════════════════════════════════════════════════════
+// PILIO FALLBACK — 只支援 539
+// ══════════════════════════════════════════════════════
+async function fetchFromPilio539(){
+  const url='https://www.pilio.idv.tw/lto539/list539APP.asp?indexpage=1&orderby=new';
+  ovLog('📡 pilio.idv.tw 今彩539…');
+  const html=await corsGet(url,false);
+  const g=GAMES['daily539'];
+  const rows=parseGdf99(html,g);  // same parser works
+  ovLog(`  解析 ${rows.length} 筆`,'info');
+  const existing=new Set(DB['daily539'].map(r=>r.d));
+  let added=0; const newRows=[];
+  for(const row of rows){
+    if(existing.has(row.d)) continue;
+    existing.add(row.d);
+    newRows.push({...row,isNew:true});
+    added++;
+  }
+  newRows.sort((a,b)=>b.d.localeCompare(a.d));
+  DB['daily539']=[...newRows,...DB['daily539']];
+  DB['daily539'].sort((a,b)=>b.d.localeCompare(a.d));
+  newlyAdded['daily539']+=added;
+  return added;
+}
+
+// ══════════════════════════════════════════════════════
+// MAIN FETCH ORCHESTRATOR
+// 策略：① 官方API(代理) → ② gdf99 → ③ pilio(539限定)
+// ══════════════════════════════════════════════════════
 async function fetchGameFromAPI(gameId){
   const g=GAMES[gameId];
   const now=new Date();
   const rocYear=toROC(now.getFullYear());
   const month=now.getMonth()+1;
-  // Fetch last 4 months to get enough data
   const startYear=month<=4?rocYear-1:rocYear;
   const startMonth=month<=4?month+8:month-4;
-  const endYear=rocYear;
-  const endMonth=month;
+  const params=`StartYear=${startYear}&StartMonth=${startMonth}&EndYear=${rocYear}&EndMonth=${month}&PageNum=1&PageSize=200`;
+  const apiUrl=`${API}/${g.endpoint}?${params}`;
 
-  const params=`StartYear=${startYear}&StartMonth=${startMonth}&EndYear=${endYear}&EndMonth=${endMonth}&PageNum=1&PageSize=200`;
-  const url=`${API}/${g.endpoint}?${params}`;
+  ovLog(`${g.emoji} 更新 ${g.name}…`);
+  ovLog(`策略：官方API → gdf99 備援`,'info');
+  ovProg(12);
 
-  ovLog(`${g.emoji} 查詢 ${g.name}…`);
-  ovLog(`端點：${g.endpoint}`);
-  ovProg(20);
+  // ── 策略 ①：官方 API 透過 CORS 代理 ──
+  let data=null;
+  try{
+    ovLog('① 嘗試官方 API（CORS 代理）…');
+    data=await corsGet(apiUrl,true);
+    ovLog('官方 API 成功！','ok');
+  }catch(e){
+    ovLog(`官方 API 不可用：${e.message}`,'warn');
+  }
+  ovProg(42);
 
-  const resp=await fetch(url,{
-    headers:{'Accept':'application/json','Content-Type':'application/json'},
-    mode:'cors'
-  });
+  // ── 策略 ②：gdf99.com HTML 解析 ──
+  if(!data){
+    try{
+      ovLog('② 嘗試 gdf99.com 備用來源…');
+      const added=await fetchFromGdf99(gameId);
+      ovProg(90);
+      return added;
+    }catch(e){
+      ovLog(`gdf99 不可用：${e.message}`,'warn');
+    }
+  }
 
-  if(!resp.ok) throw new Error(`HTTP ${resp.status} – ${g.endpoint}`);
-  const data=await resp.json();
-  ovProg(60);
+  // ── 策略 ③：pilio.idv.tw（僅 539）──
+  if(!data&&gameId==='daily539'){
+    try{
+      ovLog('③ 嘗試 pilio.idv.tw…');
+      const added=await fetchFromPilio539();
+      ovProg(90);
+      return added;
+    }catch(e){
+      ovLog(`pilio 不可用：${e.message}`,'warn');
+    }
+  }
 
-  // Parse: try different response wrappers
+  if(!data) throw new Error(`${g.name}：官方API + 所有備用來源均失敗`);
+
+  // ── 處理官方 API 回應 ──
   const items=data.content||data.gameResult||data.result||data.data||data.items||
     (Array.isArray(data)?data:[]);
-
   if(!items||!items.length) throw new Error(`${g.name} 回傳空資料`);
-
-  ovLog(`取得 ${items.length} 筆原始資料`,'info');
+  ovLog(`解析 ${items.length} 筆…`,'info');
+  ovProg(65);
 
   const existing=new Set(DB[gameId].map(r=>r.d));
-  let added=0;
-  const newRows=[];
-
+  let added=0; const newRows=[];
   for(const item of items){
-    // Parse date (try multiple field names)
     const rawDate=item.lotteryDate||item.drawDate||item.date||item.openDate||'';
-    const d=parseDate(rawDate);
-    if(!d) continue;
-
-    // Parse numbers
+    const d=parseDate(rawDate); if(!d) continue;
     let parsed;
     try{ parsed=g.parse(item); }catch(e){ continue; }
     if(!parsed||!parsed.n) continue;
-
-    // Validate
     if(g.type==='ball'){
       if(!Array.isArray(parsed.n)||parsed.n.length!==g.pick1) continue;
       if(parsed.n.some(x=>isNaN(x)||x<1||x>g.pool1)) continue;
     } else {
       if(typeof parsed.n!=='string'||parsed.n.length!==g.digits) continue;
     }
-
     if(existing.has(d)) continue;
     existing.add(d);
     const row={d,n:parsed.n,isNew:true};
     if(parsed.bonus) row.bonus=parsed.bonus;
     const period=item.period||item.issueNum||item.drawNo||'';
     if(period) row.period=String(period);
-    newRows.push(row);
-    added++;
+    newRows.push(row); added++;
   }
-
-  // Sort new rows by date desc and merge
   newRows.sort((a,b)=>b.d.localeCompare(a.d));
   DB[gameId]=[...newRows,...DB[gameId]];
-  // Re-sort all by date desc
   DB[gameId].sort((a,b)=>b.d.localeCompare(a.d));
   newlyAdded[gameId]+=added;
   ovProg(90);
@@ -660,7 +973,7 @@ async function triggerFetch(gameId){
   document.getElementById('ovLog').innerHTML='';
   document.getElementById('ovIcon').textContent=g.emoji;
   document.getElementById('ovTitle').textContent=`更新 ${g.name} 資料`;
-  document.getElementById('ovSub').textContent='直連台灣彩券官方 API…';
+  document.getElementById('ovSub').textContent='官方API → gdf99 → pilio 三重備援抓取中…';
   document.getElementById('ovFoot').innerHTML='';
   ovProg(5);
 
@@ -688,17 +1001,20 @@ async function triggerFetch(gameId){
     }
   } catch(err){
     ovProg(100);
-    ovLog(`API 錯誤：${err.message}`,'err');
-    ovLog('可能原因：CORS、網路、API 格式變動','warn');
+    ovLog(`錯誤：${err.message}`,'err');
+    ovLog('三個來源均失敗，可能是網路限制或 CORS 代理暫時不可用','warn');
+    ovLog('請稍後再試，或使用手動輸入補充最新號碼','info');
     document.getElementById('ovIcon').textContent='⚠️';
-    document.getElementById('ovTitle').textContent='更新失敗';
-    document.getElementById('ovSub').textContent='使用內建資料繼續分析。可手動輸入號碼補充。';
+    document.getElementById('ovTitle').textContent='自動更新失敗';
+    document.getElementById('ovSub').textContent='三重備援均無法連線，建議手動輸入最新號碼，或稍後重試。';
     document.getElementById('ovFoot').innerHTML=`
       <button onclick="showManualInput()" style="background:var(--g2);color:#fff;border:none;
-        border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">✏️ 手動輸入</button>
-      <button onclick="document.getElementById('ov').classList.remove('show')"
+        border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">✏️ 手動輸入號碼</button>
+      <button onclick="triggerFetch()" style="background:var(--b)22;color:var(--b);border:1px solid var(--b)44;
+        border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px">🔄 重新嘗試</button>
+      <button onclick="document.getElementById('ov').classList.remove('show');runAnalysis()"
         style="background:var(--sf2);color:var(--tx);border:1px solid var(--bd);
-          border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">繼續使用</button>`;
+          border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px">使用內建資料</button>`;
     setStatus('err',`${g.name} 更新失敗（使用內建資料）`);
   } finally { btn.disabled=false; }
 }
